@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PopBox Smart Locker — Kiosk & Digital Access</title>
+  <style>
+    :root {
+      --primary: #e11d48;
+      --primary-dark: #be123c;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 18px 14px; }
+    
+    .app-shell { width: 100%; max-width: 450px; }
+
+    /* PANEL KONEKSI USB & API (OTOMATIS TERSIMPAN DI BROWSER) */
+    .hw-bar {
+      background: #1e293b; color: #f8fafc; padding: 12px 14px; border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .hw-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hw-info { font-size: 11px; line-height: 1.3; }
+    .hw-info strong { display: block; font-size: 12px; color: #38bdf8; }
+    .btn-usb {
+      background: #0284c7; color: #fff; border: none; padding: 8px 12px;
+      border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-usb.connected { background: #16a34a; }
+    .api-row { display: flex; gap: 6px; margin-top: 8px; }
+    .api-row input {
+      flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid #475569;
+      background: #0f172a; color: #e2e8f0; font-size: 11px;
+    }
+    .api-row button {
+      background: #334155; color: #fff; border: none; padding: 6px 10px;
+      border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+
+    .brand-bar {
+      background: linear-gradient(135deg, #e11d48, #fb7185);
+      color: #fff; padding: 20px; border-radius: 16px; margin-bottom: 14px;
+      box-shadow: 0 10px 20px -5px rgba(225, 29, 72, 0.25);
+    }
+    .brand-bar h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.5px; }
+    .brand-bar p { font-size: 12px; opacity: 0.92; margin-top: 4px; }
+
+    .unit-badge {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface); border: 1px solid var(--border); padding: 12px 16px;
+      border-radius: 12px; margin-bottom: 14px;
+    }
+    .status-tag {
+      padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;
+      background: #dcfce7; color: #166534;
+    }
+    .status-tag.busy { background: #fef3c7; color: #92400e; }
+
+    .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .nav-card {
+      background: var(--surface); border: 2px solid var(--border); border-radius: 12px;
+      padding: 13px; text-align: center; cursor: pointer; transition: 0.2s;
+    }
+    .nav-card.active { border-color: var(--primary); background: #fff1f2; }
+    .nav-card h3 { font-size: 14px; font-weight: 700; color: var(--text); }
+    .nav-card span { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .form-group input {
+      width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px;
+    }
+    .form-group input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px #ffe4e6; }
+
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 14px;
+      font-weight: 700; cursor: pointer; margin-top: 4px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-wa { background: #16a34a; color: #fff; display: inline-block; text-align: center; text-decoration: none; margin-top: 10px; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); margin-top: 10px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .pin-receipt {
+      background: #fff1f2; border: 1.5px dashed #fda4af; border-radius: 12px;
+      padding: 16px; text-align: center; margin: 12px 0;
+    }
+    .pin-digits { font-size: 32px; font-weight: 800; letter-spacing: 6px; color: var(--primary); margin: 4px 0; }
+    .pin-input-big { text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 6px; }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- BAR KONEKSI USB & API (MUNCUL DI PC / KIOSK) -->
+    <div id="hwBar" class="hw-bar">
+      <div class="hw-top">
+        <div class="hw-info">
+          <strong id="usbStatusTitle">USB Arduino Belum Terhubung</strong>
+          <span id="usbStatusSub">Klik tombol kanan untuk memberi izin USB</span>
+        </div>
+        <button id="btnConnectUsb" class="btn-usb" onclick="connectArduinoUsb()">Hubungkan USB</button>
+      </div>
+      <div class="api-row">
+        <input type="text" id="gasUrlInput" placeholder="Tempel URL Web App Apps Script (/exec)..." />
+        <button onclick="saveGasUrl()">Simpan</button>
+      </div>
+    </div>
+
+    <div class="brand-bar">
+      <h1>PopBox Smart Locker</h1>
+      <p>Penitipan & Pengambilan Barang Otomatis Berbasis PIN Digital</p>
+    </div>
+
+    <div class="unit-badge">
+      <div>
+        <strong style="font-size:14px;">UNIT LOKER #01</strong>
+        <div id="unitSub" style="font-size:12px; color:var(--muted);">Memeriksa ketersediaan...</div>
+      </div>
+      <span id="statusPill" class="status-tag">MEMUAT</span>
+    </div>
+
+    <div class="nav-grid">
+      <div id="tabDrop" class="nav-card active" onclick="switchMode('drop')">
+        <h3>Titip Barang</h3>
+        <span>Drop-Off & Kirim PIN</span>
+      </div>
+      <div id="tabPick" class="nav-card" onclick="switchMode('pick')">
+        <h3>Ambil Barang</h3>
+        <span>Pick-Up Pakai PIN</span>
+      </div>
+    </div>
+
+    <!-- PANEL 1: TITIP BARANG (DROP-OFF) -->
+    <div id="panelDrop" class="card">
+      <div id="dropFormArea">
+        <div class="form-group">
+          <label>Nama Penerima / Peminjam</label>
+          <input type="text" id="inName" placeholder="Contoh: Yusuf" />
+        </div>
+        <div class="form-group">
+          <label>Alamat Email (PIN Otomatis Dikirim ke Email)</label>
+          <input type="email" id="inEmail" placeholder="nama@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Nomor WhatsApp / Telepon</label>
+          <input type="tel" id="inPhone" placeholder="Contoh: 081234567890" />
+        </div>
+        <div class="form-group">
+          <label>Keterangan Barang / Paket</label>
+          <input type="text" id="inNote" placeholder="Contoh: Paket Dokumen / Tas" />
+        </div>
+        <button id="btnSubmitDrop" class="btn btn-primary" onclick="submitDropOff()">
+          Buka Loker & Kirim Kode PIN
+        </button>
+      </div>
+
+      <div id="dropReceiptArea" style="display:none;">
+        <div style="text-align:center;">
+          <strong style="font-size:16px; color:#166534;">Pintu Loker Terbuka!</strong>
+          <p style="font-size:12px; color:var(--muted); margin-top:4px;">Silakan masukkan barang Anda lalu tutup pintu loker.</p>
+        </div>
+
+        <div class="pin-receipt">
+          <span style="font-size:11px; font-weight:700; color:var(--muted);">KODE PIN PENGAMBILAN ANDA</span>
+          <div id="receiptPin" class="pin-digits">------</div>
+          <span id="receiptEmailInfo" style="font-size:12px; color:var(--text);"></span>
+        </div>
+
+        <a id="btnShareWa" href="#" target="_blank" class="btn btn-wa">
+          Kirim Kode PIN ke WhatsApp
+        </a>
+        <button class="btn btn-outline" onclick="resetDropForm()">Selesai</button>
+      </div>
+    </div>
+
+    <!-- PANEL 2: AMBIL BARANG (PICK-UP) -->
+    <div id="panelPick" class="card" style="display:none;">
+      <div style="text-align:center; margin-bottom:14px;">
+        <strong style="font-size:15px;">Masukkan 6-Digit PIN dari Email / WA</strong>
+        <p style="font-size:12px; color:var(--muted); margin-top:4px;">Bisa juga diketik langsung di Keypad loker lalu tekan <b>#</b></p>
+      </div>
+
+      <div class="form-group">
+        <input type="text" id="pickPinInput" class="pin-input-big" maxlength="6" placeholder="000000" />
+      </div>
+
+      <button id="btnSubmitPick" class="btn btn-primary" onclick="submitPickUp()">
+        Verifikasi PIN & Buka Loker
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let gasUrl = localStorage.getItem("popbox_gas_url") || "";
+    let currentActive = null;
+    let serialPort = null;
+    let serialWriter = null;
+    let serialReader = null;
+    let serialBuffer = "";
+    let lastExecutedCmdId = "";
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      // Ambil parameter ?api=... dari URL jika dibuka lewat link berbagi di HP
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get("api")) {
+        gasUrl = urlParams.get("api");
+        localStorage.setItem("popbox_gas_url", gasUrl);
+      }
+      document.getElementById("gasUrlInput").value = gasUrl;
+
+      if (!("serial" in navigator)) {
+        document.getElementById("hwBar").style.display = "none";
+      } else {
+        // Otomatis sambungkan ulang port USB yang sudah pernah diizinkan sebelumnya!
+        const ports = await navigator.serial.getPorts();
+        if (ports.length > 0) {
+          openSerialPort(ports[0]);
+        }
+      }
+
+      if (gasUrl) syncStatus();
+      setInterval(syncStatus, 2500);
+    });
+
+    function saveGasUrl() {
+      gasUrl = document.getElementById("gasUrlInput").value.trim();
+      localStorage.setItem("popbox_gas_url", gasUrl);
+      syncStatus();
+      alert("URL Apps Script tersimpan!");
+    }
+
+    async function connectArduinoUsb() {
+      try {
+        const port = await navigator.serial.requestPort();
+        await openSerialPort(port);
+      } catch (err) {
+        alert("Gagal menghubungkan USB: " + err.message);
+      }
+    }
+
+    async function openSerialPort(port) {
+      try {
+        serialPort = port;
+        await serialPort.open({ baudRate: 9600 });
+
+        const btn = document.getElementById("btnConnectUsb");
+        btn.textContent = "USB Terhubung";
+        btn.classList.add("connected");
+        btn.disabled = true;
+
+        document.getElementById("usbStatusTitle").textContent = "Arduino Uno R3 Terhubung";
+        document.getElementById("usbStatusSub").textContent = "Izin USB aktif & tersimpan otomatis";
+
+        const enc = new TextEncoderStream();
+        enc.readable.pipeTo(serialPort.writable);
+        serialWriter = enc.writable.getWriter();
+
+        const dec = new TextDecoderStream();
+        serialPort.readable.pipeTo(dec.writable);
+        serialReader = dec.readable.getReader();
+        readArduinoLoop();
+      } catch (e) {
+        console.log("Port sibuk:", e);
+      }
+    }
+
+    async function sendToArduino(cmd) {
+      if (!serialWriter) return false;
+      await serialWriter.write(cmd + "\n");
+      return true;
+    }
+
+    async function readArduinoLoop() {
+      while (true) {
+        const { value, done } = await serialReader.read();
+        if (done) break;
+        serialBuffer += value;
+        let lines = serialBuffer.split(/\r?\n/);
+        serialBuffer = lines.pop();
+
+        lines.forEach(line => {
+          const msg = line.trim();
+          if (!msg) return;
+
+          if (msg.startsWith("AUTH:PIN:")) {
+            const typedPin = msg.split(":")[2].trim();
+            if (currentActive && String(currentActive.pin).trim() === typedPin) {
+              sendToArduino("OPEN");
+              callGasPost({ action: "pickup", pin: typedPin, source: "KEYPAD_HARDWARE" });
+            }
+          }
+        });
+      }
+    }
+
+    async function syncStatus() {
+      if (!gasUrl) return;
+      try {
+        const response = await fetch(gasUrl + "?api=1");
+        const res = await response.json();
+        if (!res || !res.success) return;
+
+        currentActive = res.activeSession;
+        const pill = document.getElementById("statusPill");
+        const sub = document.getElementById("unitSub");
+        const btnDrop = document.getElementById("btnSubmitDrop");
+
+        if (currentActive) {
+          pill.textContent = "TERISI";
+          pill.classList.add("busy");
+          sub.textContent = "Digunakan oleh: " + currentActive.name;
+          btnDrop.disabled = true;
+          btnDrop.textContent = "Loker Sedang Terisi";
+        } else {
+          pill.textContent = "TERSEDIA";
+          pill.classList.remove("busy");
+          sub.textContent = "Siap digunakan untuk penitipan";
+          btnDrop.disabled = false;
+          btnDrop.textContent = "Buka Loker & Kirim Kode PIN";
+        }
+
+        if (serialWriter && res.queue && res.queue.status === "PENDING" && res.queue.cmdId !== lastExecutedCmdId) {
+          lastExecutedCmdId = res.queue.cmdId;
+          await sendToArduino(res.queue.command);
+          callGasPost({ action: "updateCommandStatus", status: "DONE", detail: "Selesai via USB" });
+        }
+      } catch (e) {}
+    }
+
+    async function callGasPost(payload) {
+      if (!gasUrl) {
+        alert("Masukkan URL Web App Apps Script terlebih dahulu di bagian atas!");
+        return null;
+      }
+      const res = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function switchMode(mode) {
+      document.getElementById("tabDrop").classList.toggle("active", mode === "drop");
+      document.getElementById("tabPick").classList.toggle("active", mode === "pick");
+      document.getElementById("panelDrop").style.display = (mode === "drop") ? "block" : "none";
+      document.getElementById("panelPick").style.display = (mode === "pick") ? "block" : "none";
+    }
+
+    async function submitDropOff() {
+      const name = document.getElementById("inName").value.trim();
+      const email = document.getElementById("inEmail").value.trim();
+      const phone = document.getElementById("inPhone").value.trim();
+      const note = document.getElementById("inNote").value.trim() || "Paket / Barang";
+
+      if (!name || (!email && !phone)) {
+        alert("Isi Nama dan minimal Email atau Nomor WhatsApp.");
+        return;
+      }
+
+      const btn = document.getElementById("btnSubmitDrop");
+      btn.disabled = true;
+      btn.textContent = "Membuat PIN & Membuka Loker...";
+
+      const res = await callGasPost({ action: "dropoff", name, email, phone, note });
+      if (!res || !res.success) {
+        alert((res && res.message) || "Gagal memproses penitipan.");
+        syncStatus();
+        return;
+      }
+
+      if (serialWriter && res.cmdId) {
+        lastExecutedCmdId = res.cmdId;
+        await sendToArduino("OPEN");
+        callGasPost({ action: "updateCommandStatus", status: "DONE", detail: "Langsung via USB" });
+      }
+
+      document.getElementById("dropFormArea").style.display = "none";
+      document.getElementById("dropReceiptArea").style.display = "block";
+      document.getElementById("receiptPin").textContent = res.pin;
+      document.getElementById("receiptEmailInfo").textContent = res.emailSent
+        ? "Terkirim otomatis ke Email: " + email
+        : "Simpan kode PIN di atas untuk mengambil barang.";
+
+      let cleanPhone = phone.replace(/[^0-9]/g, "");
+      if (cleanPhone.startsWith("0")) cleanPhone = "62" + cleanPhone.slice(1);
+      const waMsg = encodeURIComponent(
+        `Halo *${res.name}*,\nBarang Anda (*${res.note}*) telah tersimpan di *PopBox Smart Locker #01*.\n\n` +
+        `Kode PIN Pengambilan: *${res.pin}*\n(Ketik PIN di keypad loker lalu tekan *#* atau masukkan di website).`
+      );
+      const waBtn = document.getElementById("btnShareWa");
+      if (cleanPhone) {
+        waBtn.style.display = "block";
+        waBtn.href = `https://wa.me/${cleanPhone}?text=${waMsg}`;
+      } else {
+        waBtn.style.display = "none";
+      }
+
+      syncStatus();
+    }
+
+    function resetDropForm() {
+      document.getElementById("inName").value = "";
+      document.getElementById("inEmail").value = "";
+      document.getElementById("inPhone").value = "";
+      document.getElementById("inNote").value = "";
+      document.getElementById("dropFormArea").style.display = "block";
+      document.getElementById("dropReceiptArea").style.display = "none";
+    }
+
+    async function submitPickUp() {
+      const pin = document.getElementById("pickPinInput").value.trim();
+      if (pin.length < 4) {
+        alert("Masukkan 6-digit kode PIN Anda.");
+        return;
+      }
+
+      const btn = document.getElementById("btnSubmitPick");
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi PIN...";
+
+      const res = await callGasPost({ action: "pickup", pin: pin, source: "WEB" });
+      btn.disabled = false;
+      btn.textContent = "Verifikasi PIN & Buka Loker";
+
+      if (!res || !res.success) {
+        alert((res && res.message) || "PIN tidak valid!");
+        return;
+      }
+
+      if (serialWriter && res.cmdId) {
+        lastExecutedCmdId = res.cmdId;
+        await sendToArduino("OPEN");
+        callGasPost({ action: "updateCommandStatus", status: "DONE", detail: "Pick-Up USB" });
+      }
+
+      alert("PIN Valid! Pintu Loker #01 terbuka. Silakan ambil barang Anda (" + res.note + ").");
+      document.getElementById("pickPinInput").value = "";
+      switchMode("drop");
+      syncStatus();
+    }
+  </script>
+</body>
+</html>
