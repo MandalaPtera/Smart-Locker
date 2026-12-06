@@ -181,6 +181,7 @@
   </div>
 
   <script>
+    // GANTI DENGAN URL /exec LENGKAP DARI DEPLOYMENT APPS SCRIPT KAMU:
     const GAS_URL = "https://script.google.com/macros/s/AKfycbznGHwGe_IGlMv7-bKPKvVoSvFAyHpHudUAF4gcW1s/exec";
 
     let currentActive = null;
@@ -191,8 +192,6 @@
     let lastExecutedCmdId = "";
 
     window.addEventListener("DOMContentLoaded", async () => {
-      localStorage.removeItem("popbox_gas_url");
-
       if (!("serial" in navigator)) {
         document.getElementById("hwBar").style.display = "none";
       } else {
@@ -205,6 +204,42 @@
       syncStatus();
       setInterval(syncStatus, 2500);
     });
+
+    // Jembatan JSONP Anti-CORS untuk komunikasi ke Google Apps Script
+    function callGasJsonp(payloadObj) {
+      return new Promise((resolve, reject) => {
+        const cbName = "gasCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        let url = GAS_URL + "?callback=" + cbName + "&t=" + Date.now();
+        if (payloadObj) {
+          url += "&payload=" + encodeURIComponent(JSON.stringify(payloadObj));
+        }
+
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error("Timeout koneksi ke Apps Script (cek URL /exec & akses Siapa Saja)"));
+        }, 12000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("URL Apps Script tidak dapat dimuat (404 / akses ditolak)"));
+        };
+
+        script.src = url;
+        document.body.appendChild(script);
+      });
+    }
 
     async function connectArduinoUsb() {
       try {
@@ -263,7 +298,7 @@
             const typedPin = msg.split(":")[2].trim();
             if (currentActive && String(currentActive.pin).trim() === typedPin) {
               sendToArduino("OPEN");
-              callGasPost({ action: "pickup", pin: typedPin, source: "KEYPAD_HARDWARE" });
+              callGasJsonp({ action: "pickup", pin: typedPin, source: "KEYPAD_HARDWARE" }).catch(() => {});
             }
           }
         });
@@ -276,13 +311,8 @@
       const btnDrop = document.getElementById("btnSubmitDrop");
 
       try {
-        const response = await fetch(GAS_URL + "?t=" + Date.now());
-        const text = await response.text();
-        const res = JSON.parse(text);
-
-        if (!res || !res.success) {
-          throw new Error("Respon server tidak valid");
-        }
+        const res = await callGasJsonp(null);
+        if (!res || !res.success) throw new Error("Respon server tidak valid");
 
         currentActive = res.activeSession;
         pill.classList.remove("err");
@@ -304,23 +334,13 @@
         if (serialWriter && res.queue && res.queue.status === "PENDING" && res.queue.cmdId !== lastExecutedCmdId) {
           lastExecutedCmdId = res.queue.cmdId;
           await sendToArduino(res.queue.command);
-          callGasPost({ action: "updateCommandStatus", status: "DONE", detail: "Selesai via USB" });
+          callGasJsonp({ action: "updateCommandStatus", status: "DONE", detail: "Selesai via USB" }).catch(() => {});
         }
       } catch (e) {
         pill.textContent = "ERROR";
         pill.classList.add("err");
-        sub.textContent = "Gagal koneksi: " + e.message;
+        sub.textContent = e.message;
       }
-    }
-
-    async function callGasPost(payload) {
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      const text = await res.text();
-      return JSON.parse(text);
     }
 
     function switchMode(mode) {
@@ -346,7 +366,7 @@
       btn.textContent = "Membuat PIN & Membuka Loker...";
 
       try {
-        const res = await callGasPost({ action: "dropoff", name, email, phone, note });
+        const res = await callGasJsonp({ action: "dropoff", name, email, phone, note });
         if (!res || !res.success) {
           alert((res && res.message) || "Gagal memproses penitipan.");
           syncStatus();
@@ -356,7 +376,7 @@
         if (serialWriter && res.cmdId) {
           lastExecutedCmdId = res.cmdId;
           await sendToArduino("OPEN");
-          callGasPost({ action: "updateCommandStatus", status: "DONE", detail: "Langsung via USB" });
+          callGasJsonp({ action: "updateCommandStatus", status: "DONE", detail: "Langsung via USB" }).catch(() => {});
         }
 
         document.getElementById("dropFormArea").style.display = "none";
@@ -409,7 +429,7 @@
       btn.textContent = "Memverifikasi PIN...";
 
       try {
-        const res = await callGasPost({ action: "pickup", pin: pin, source: "WEB" });
+        const res = await callGasJsonp({ action: "pickup", pin: pin, source: "WEB" });
         btn.disabled = false;
         btn.textContent = "Verifikasi PIN & Buka Loker";
 
@@ -421,7 +441,7 @@
         if (serialWriter && res.cmdId) {
           lastExecutedCmdId = res.cmdId;
           await sendToArduino("OPEN");
-          callGasPost({ action: "updateCommandStatus", status: "DONE", detail: "Pick-Up USB" });
+          callGasJsonp({ action: "updateCommandStatus", status: "DONE", detail: "Pick-Up USB" }).catch(() => {});
         }
 
         alert("PIN Valid! Pintu Loker #01 terbuka. Silakan ambil barang Anda (" + res.note + ").");
