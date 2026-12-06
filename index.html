@@ -19,7 +19,6 @@
     
     .app-shell { width: 100%; max-width: 450px; }
 
-    /* PANEL KONEKSI USB & API (OTOMATIS TERSIMPAN DI BROWSER) */
     .hw-bar {
       background: #1e293b; color: #f8fafc; padding: 12px 14px; border-radius: 12px;
       margin-bottom: 12px;
@@ -60,6 +59,7 @@
       background: #dcfce7; color: #166534;
     }
     .status-tag.busy { background: #fef3c7; color: #92400e; }
+    .status-tag.err { background: #fee2e2; color: #991b1b; }
 
     .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .nav-card {
@@ -100,7 +100,6 @@
 <body>
 
   <div class="app-shell">
-    <!-- BAR KONEKSI USB & API (MUNCUL DI PC / KIOSK) -->
     <div id="hwBar" class="hw-bar">
       <div class="hw-top">
         <div class="hw-info">
@@ -139,7 +138,6 @@
       </div>
     </div>
 
-    <!-- PANEL 1: TITIP BARANG (DROP-OFF) -->
     <div id="panelDrop" class="card">
       <div id="dropFormArea">
         <div class="form-group">
@@ -182,7 +180,6 @@
       </div>
     </div>
 
-    <!-- PANEL 2: AMBIL BARANG (PICK-UP) -->
     <div id="panelPick" class="card" style="display:none;">
       <div style="text-align:center; margin-bottom:14px;">
         <strong style="font-size:15px;">Masukkan 6-Digit PIN dari Email / WA</strong>
@@ -200,7 +197,14 @@
   </div>
 
   <script>
+    // TEMPEL URL /exec GOOGLE APPS SCRIPT KAMU DI BARIS BAWAH INI AGAR PERMANEN:
+    const DEFAULT_GAS_URL = "https://script.googleusercontent.com/macros/echo?user_content_key=AUkAhnSDDktP1USA3aHk6OfONc7chxeMSvU8Vq4mOnEg8sgQCi-EbQdtHKJ_kcDdnQ9Pey-OHWFfCeysJZfg-Y0Oeb3Vq0dvxjoPiTs9DLsk70ps31zD-irtquhF_khk_j6-rLR6eTpygyicT-b9mgrkvduZk4X-c195eA2fnljfuYCJBqhFh5yUA5cEu45Od1Vycf7z1qk92hewm8Myh_biN8OOzEcJ7bBN65PZs7xqVpUm7Da0Ry0&lib=MMaDZ9AaaTeFbW8tsCJNlpgihSNpSWJKa";
+
     let gasUrl = localStorage.getItem("popbox_gas_url") || "";
+    if (!gasUrl && DEFAULT_GAS_URL.startsWith("https://")) {
+      gasUrl = DEFAULT_GAS_URL;
+    }
+
     let currentActive = null;
     let serialPort = null;
     let serialWriter = null;
@@ -209,7 +213,6 @@
     let lastExecutedCmdId = "";
 
     window.addEventListener("DOMContentLoaded", async () => {
-      // Ambil parameter ?api=... dari URL jika dibuka lewat link berbagi di HP
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get("api")) {
         gasUrl = urlParams.get("api");
@@ -220,22 +223,25 @@
       if (!("serial" in navigator)) {
         document.getElementById("hwBar").style.display = "none";
       } else {
-        // Otomatis sambungkan ulang port USB yang sudah pernah diizinkan sebelumnya!
         const ports = await navigator.serial.getPorts();
         if (ports.length > 0) {
           openSerialPort(ports[0]);
         }
       }
 
-      if (gasUrl) syncStatus();
+      if (gasUrl && gasUrl.startsWith("https://")) {
+        syncStatus();
+      } else {
+        document.getElementById("unitSub").textContent = "Tempel URL Apps Script (/exec) di atas lalu klik Simpan";
+      }
       setInterval(syncStatus, 2500);
     });
 
     function saveGasUrl() {
       gasUrl = document.getElementById("gasUrlInput").value.trim();
       localStorage.setItem("popbox_gas_url", gasUrl);
+      document.getElementById("unitSub").textContent = "Menghubungkan ke server...";
       syncStatus();
-      alert("URL Apps Script tersimpan!");
     }
 
     async function connectArduinoUsb() {
@@ -303,16 +309,23 @@
     }
 
     async function syncStatus() {
-      if (!gasUrl) return;
+      if (!gasUrl || !gasUrl.startsWith("https://")) return;
+      const pill = document.getElementById("statusPill");
+      const sub = document.getElementById("unitSub");
+      const btnDrop = document.getElementById("btnSubmitDrop");
+
       try {
-        const response = await fetch(gasUrl + "?api=1");
-        const res = await response.json();
-        if (!res || !res.success) return;
+        const targetUrl = gasUrl + (gasUrl.includes("?") ? "&" : "?") + "t=" + Date.now();
+        const response = await fetch(targetUrl, { method: "GET", redirect: "follow" });
+        const text = await response.text();
+        const res = JSON.parse(text);
+
+        if (!res || !res.success) {
+          throw new Error("Respon server tidak valid");
+        }
 
         currentActive = res.activeSession;
-        const pill = document.getElementById("statusPill");
-        const sub = document.getElementById("unitSub");
-        const btnDrop = document.getElementById("btnSubmitDrop");
+        pill.classList.remove("err");
 
         if (currentActive) {
           pill.textContent = "TERISI";
@@ -333,20 +346,26 @@
           await sendToArduino(res.queue.command);
           callGasPost({ action: "updateCommandStatus", status: "DONE", detail: "Selesai via USB" });
         }
-      } catch (e) {}
+      } catch (e) {
+        pill.textContent = "CEK URL";
+        pill.classList.add("err");
+        sub.textContent = "Gagal terhubung ke Apps Script: " + e.message;
+      }
     }
 
     async function callGasPost(payload) {
-      if (!gasUrl) {
+      if (!gasUrl || !gasUrl.startsWith("https://")) {
         alert("Masukkan URL Web App Apps Script terlebih dahulu di bagian atas!");
         return null;
       }
       const res = await fetch(gasUrl, {
         method: "POST",
-        headers: { "Content-Type": "text/plain" },
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      return await res.json();
+      const text = await res.text();
+      return JSON.parse(text);
     }
 
     function switchMode(mode) {
