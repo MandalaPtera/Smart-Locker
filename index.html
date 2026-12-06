@@ -21,9 +21,8 @@
 
     .hw-bar {
       background: #1e293b; color: #f8fafc; padding: 12px 14px; border-radius: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .hw-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .hw-info { font-size: 11px; line-height: 1.3; }
     .hw-info strong { display: block; font-size: 12px; color: #38bdf8; }
     .btn-usb {
@@ -31,15 +30,6 @@
       border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .btn-usb.connected { background: #16a34a; }
-    .api-row { display: flex; gap: 6px; margin-top: 8px; }
-    .api-row input {
-      flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid #475569;
-      background: #0f172a; color: #e2e8f0; font-size: 11px;
-    }
-    .api-row button {
-      background: #334155; color: #fff; border: none; padding: 6px 10px;
-      border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
-    }
 
     .brand-bar {
       background: linear-gradient(135deg, #e11d48, #fb7185);
@@ -101,17 +91,11 @@
 
   <div class="app-shell">
     <div id="hwBar" class="hw-bar">
-      <div class="hw-top">
-        <div class="hw-info">
-          <strong id="usbStatusTitle">USB Arduino Belum Terhubung</strong>
-          <span id="usbStatusSub">Klik tombol kanan untuk memberi izin USB</span>
-        </div>
-        <button id="btnConnectUsb" class="btn-usb" onclick="connectArduinoUsb()">Hubungkan USB</button>
+      <div class="hw-info">
+        <strong id="usbStatusTitle">USB Arduino Belum Terhubung</strong>
+        <span id="usbStatusSub">Klik tombol kanan untuk menghubungkan loker</span>
       </div>
-      <div class="api-row">
-        <input type="text" id="gasUrlInput" placeholder="Tempel URL Web App Apps Script (/exec)..." />
-        <button onclick="saveGasUrl()">Simpan</button>
-      </div>
+      <button id="btnConnectUsb" class="btn-usb" onclick="connectArduinoUsb()">Hubungkan USB</button>
     </div>
 
     <div class="brand-bar">
@@ -197,13 +181,7 @@
   </div>
 
   <script>
-    // TEMPEL URL /exec GOOGLE APPS SCRIPT KAMU DI BARIS BAWAH INI AGAR PERMANEN:
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbznGHwGe_IGlMv7-bKPKvVoSvFAyHpHudUAF4gcW1s/exec";
-
-    let gasUrl = localStorage.getItem("popbox_gas_url") || "";
-    if (!gasUrl && DEFAULT_GAS_URL.startsWith("https://")) {
-      gasUrl = DEFAULT_GAS_URL;
-    }
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbznGHwGe_IGlMv7-bKPKvVoSvFAyHpHudUAF4gcW1s/exec";
 
     let currentActive = null;
     let serialPort = null;
@@ -213,12 +191,7 @@
     let lastExecutedCmdId = "";
 
     window.addEventListener("DOMContentLoaded", async () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get("api")) {
-        gasUrl = urlParams.get("api");
-        localStorage.setItem("popbox_gas_url", gasUrl);
-      }
-      document.getElementById("gasUrlInput").value = gasUrl;
+      localStorage.removeItem("popbox_gas_url");
 
       if (!("serial" in navigator)) {
         document.getElementById("hwBar").style.display = "none";
@@ -229,20 +202,9 @@
         }
       }
 
-      if (gasUrl && gasUrl.startsWith("https://")) {
-        syncStatus();
-      } else {
-        document.getElementById("unitSub").textContent = "Tempel URL Apps Script (/exec) di atas lalu klik Simpan";
-      }
+      syncStatus();
       setInterval(syncStatus, 2500);
     });
-
-    function saveGasUrl() {
-      gasUrl = document.getElementById("gasUrlInput").value.trim();
-      localStorage.setItem("popbox_gas_url", gasUrl);
-      document.getElementById("unitSub").textContent = "Menghubungkan ke server...";
-      syncStatus();
-    }
 
     async function connectArduinoUsb() {
       try {
@@ -309,14 +271,12 @@
     }
 
     async function syncStatus() {
-      if (!gasUrl || !gasUrl.startsWith("https://")) return;
       const pill = document.getElementById("statusPill");
       const sub = document.getElementById("unitSub");
       const btnDrop = document.getElementById("btnSubmitDrop");
 
       try {
-        const targetUrl = gasUrl + (gasUrl.includes("?") ? "&" : "?") + "t=" + Date.now();
-        const response = await fetch(targetUrl, { method: "GET", redirect: "follow" });
+        const response = await fetch(GAS_URL + "?t=" + Date.now());
         const text = await response.text();
         const res = JSON.parse(text);
 
@@ -347,20 +307,15 @@
           callGasPost({ action: "updateCommandStatus", status: "DONE", detail: "Selesai via USB" });
         }
       } catch (e) {
-        pill.textContent = "CEK URL";
+        pill.textContent = "ERROR";
         pill.classList.add("err");
-        sub.textContent = "Gagal terhubung ke Apps Script: " + e.message;
+        sub.textContent = "Gagal koneksi: " + e.message;
       }
     }
 
     async function callGasPost(payload) {
-      if (!gasUrl || !gasUrl.startsWith("https://")) {
-        alert("Masukkan URL Web App Apps Script terlebih dahulu di bagian atas!");
-        return null;
-      }
-      const res = await fetch(gasUrl, {
+      const res = await fetch(GAS_URL, {
         method: "POST",
-        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
@@ -390,41 +345,47 @@
       btn.disabled = true;
       btn.textContent = "Membuat PIN & Membuka Loker...";
 
-      const res = await callGasPost({ action: "dropoff", name, email, phone, note });
-      if (!res || !res.success) {
-        alert((res && res.message) || "Gagal memproses penitipan.");
+      try {
+        const res = await callGasPost({ action: "dropoff", name, email, phone, note });
+        if (!res || !res.success) {
+          alert((res && res.message) || "Gagal memproses penitipan.");
+          syncStatus();
+          return;
+        }
+
+        if (serialWriter && res.cmdId) {
+          lastExecutedCmdId = res.cmdId;
+          await sendToArduino("OPEN");
+          callGasPost({ action: "updateCommandStatus", status: "DONE", detail: "Langsung via USB" });
+        }
+
+        document.getElementById("dropFormArea").style.display = "none";
+        document.getElementById("dropReceiptArea").style.display = "block";
+        document.getElementById("receiptPin").textContent = res.pin;
+        document.getElementById("receiptEmailInfo").textContent = res.emailSent
+          ? "Terkirim otomatis ke Email: " + email
+          : "Simpan kode PIN di atas untuk mengambil barang.";
+
+        let cleanPhone = phone.replace(/[^0-9]/g, "");
+        if (cleanPhone.startsWith("0")) cleanPhone = "62" + cleanPhone.slice(1);
+        const waMsg = encodeURIComponent(
+          `Halo *${res.name}*,\nBarang Anda (*${res.note}*) telah tersimpan di *PopBox Smart Locker #01*.\n\n` +
+          `Kode PIN Pengambilan: *${res.pin}*\n(Ketik PIN di keypad loker lalu tekan *#* atau masukkan di website).`
+        );
+        const waBtn = document.getElementById("btnShareWa");
+        if (cleanPhone) {
+          waBtn.style.display = "block";
+          waBtn.href = `https://wa.me/${cleanPhone}?text=${waMsg}`;
+        } else {
+          waBtn.style.display = "none";
+        }
+
         syncStatus();
-        return;
+      } catch (err) {
+        alert("Gagal terhubung ke server: " + err.message);
+        btn.disabled = false;
+        btn.textContent = "Buka Loker & Kirim Kode PIN";
       }
-
-      if (serialWriter && res.cmdId) {
-        lastExecutedCmdId = res.cmdId;
-        await sendToArduino("OPEN");
-        callGasPost({ action: "updateCommandStatus", status: "DONE", detail: "Langsung via USB" });
-      }
-
-      document.getElementById("dropFormArea").style.display = "none";
-      document.getElementById("dropReceiptArea").style.display = "block";
-      document.getElementById("receiptPin").textContent = res.pin;
-      document.getElementById("receiptEmailInfo").textContent = res.emailSent
-        ? "Terkirim otomatis ke Email: " + email
-        : "Simpan kode PIN di atas untuk mengambil barang.";
-
-      let cleanPhone = phone.replace(/[^0-9]/g, "");
-      if (cleanPhone.startsWith("0")) cleanPhone = "62" + cleanPhone.slice(1);
-      const waMsg = encodeURIComponent(
-        `Halo *${res.name}*,\nBarang Anda (*${res.note}*) telah tersimpan di *PopBox Smart Locker #01*.\n\n` +
-        `Kode PIN Pengambilan: *${res.pin}*\n(Ketik PIN di keypad loker lalu tekan *#* atau masukkan di website).`
-      );
-      const waBtn = document.getElementById("btnShareWa");
-      if (cleanPhone) {
-        waBtn.style.display = "block";
-        waBtn.href = `https://wa.me/${cleanPhone}?text=${waMsg}`;
-      } else {
-        waBtn.style.display = "none";
-      }
-
-      syncStatus();
     }
 
     function resetDropForm() {
@@ -447,25 +408,31 @@
       btn.disabled = true;
       btn.textContent = "Memverifikasi PIN...";
 
-      const res = await callGasPost({ action: "pickup", pin: pin, source: "WEB" });
-      btn.disabled = false;
-      btn.textContent = "Verifikasi PIN & Buka Loker";
+      try {
+        const res = await callGasPost({ action: "pickup", pin: pin, source: "WEB" });
+        btn.disabled = false;
+        btn.textContent = "Verifikasi PIN & Buka Loker";
 
-      if (!res || !res.success) {
-        alert((res && res.message) || "PIN tidak valid!");
-        return;
+        if (!res || !res.success) {
+          alert((res && res.message) || "PIN tidak valid!");
+          return;
+        }
+
+        if (serialWriter && res.cmdId) {
+          lastExecutedCmdId = res.cmdId;
+          await sendToArduino("OPEN");
+          callGasPost({ action: "updateCommandStatus", status: "DONE", detail: "Pick-Up USB" });
+        }
+
+        alert("PIN Valid! Pintu Loker #01 terbuka. Silakan ambil barang Anda (" + res.note + ").");
+        document.getElementById("pickPinInput").value = "";
+        switchMode("drop");
+        syncStatus();
+      } catch (err) {
+        alert("Gagal verifikasi: " + err.message);
+        btn.disabled = false;
+        btn.textContent = "Verifikasi PIN & Buka Loker";
       }
-
-      if (serialWriter && res.cmdId) {
-        lastExecutedCmdId = res.cmdId;
-        await sendToArduino("OPEN");
-        callGasPost({ action: "updateCommandStatus", status: "DONE", detail: "Pick-Up USB" });
-      }
-
-      alert("PIN Valid! Pintu Loker #01 terbuka. Silakan ambil barang Anda (" + res.note + ").");
-      document.getElementById("pickPinInput").value = "";
-      switchMode("drop");
-      syncStatus();
     }
   </script>
 </body>
