@@ -121,14 +121,25 @@
 </div>
 
 <script>
-  // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
-  const GAS_URL = "PASTE_URL_WEB_APP_DISINI";
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbzhvN3lwWGuW8EjfoAKqWRzVFIeuVUH3CWU1Z1sSekDt3rVtDkXA6i8Zhy2iB5MnAc6tw/exec";
   let otpInput = "";
 
   function showAlert(id, text, isOk) {
     const el = document.getElementById(id);
     el.textContent = text;
     el.className = "alert " + (isOk ? "ok" : "err");
+  }
+
+  // FUNGSI HELPER KIRIM DATA KE GAS (ANTI-CORS)
+  async function postToGAS(payloadObj) {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(payloadObj)
+    });
+    return await res.json();
   }
 
   // 1. REQUEST OTP KE GMAIL
@@ -141,15 +152,11 @@
     showAlert("msgReq", "Mengirim OTP ke Gmail...", true);
 
     try {
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "request_otp", nama, email, tipe })
-      });
-      const data = await res.json();
+      const data = await postToGAS({ action: "request_otp", nama, email, tipe });
       showAlert("msgReq", data.message, data.status === "ok");
       loadLogs();
     } catch (e) {
-      showAlert("msgReq", "Gagal terhubung ke server Apps Script.", false);
+      showAlert("msgReq", "Error: " + e.message, false);
     }
   }
 
@@ -173,16 +180,12 @@
     showAlert("msgKeypad", "Memverifikasi kode OTP...", true);
 
     try {
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "verify_otp", otp: otpInput, sumber: "WEB_KEYPAD_SIM" })
-      });
-      const data = await res.json();
+      const data = await postToGAS({ action: "verify_otp", otp: otpInput, sumber: "WEB_KEYPAD_SIM" });
       showAlert("msgKeypad", data.message, data.status === "ok");
       clearKey();
       loadLogs();
     } catch (e) {
-      showAlert("msgKeypad", "Error koneksi saat verifikasi.", false);
+      showAlert("msgKeypad", "Error: " + e.message, false);
     }
   }
 
@@ -229,12 +232,7 @@
         }
       });
 
-      // Jika sidik jari HP cocok, kirim perintah buka ke .gs
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "biometric_unlock", nama: "Admin / Pemilik HP" })
-      });
-      const data = await res.json();
+      const data = await postToGAS({ action: "biometric_unlock", nama: "Admin / Pemilik HP" });
       showAlert("msgBio", data.message, data.status === "ok");
       loadLogs();
     } catch (err) {
@@ -244,7 +242,6 @@
 
   // 4. LOAD RIWAYAT LOG
   async function loadLogs() {
-    if (GAS_URL.includes("PASTE_URL")) return;
     try {
       const res = await fetch(GAS_URL + "?action=get_logs");
       const data = await res.json();
