@@ -8,8 +8,8 @@
     :root { --primary: #0a6ed1; --bg: #f5f7fa; --card: #ffffff; --border: #d0d7de; --text: #1d2d3e; --muted: #556b82; --success: #107e3e; --danger: #bb0000; }
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
-    header { background: #354a5f; color: #fff; padding: 14px 24px; font-weight: 600; font-size: 16px; }
-    .container { max-width: 900px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    header { background: #354a5f; color: #fff; padding: 14px 24px; font-weight: 600; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .container { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 18px; }
     .card h3 { margin: 0 0 12px; font-size: 15px; color: #354a5f; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
@@ -31,13 +31,15 @@
 </head>
 <body>
 
-<header>SMART LOCKER PORTAL // LOCKER-01</header>
+<header>
+  <span>SMART LOCKER PORTAL // LOCKER-01</span>
+  <span style="font-size: 12px; font-weight: normal;">GitHub Pages + Google Apps Script</span>
+</header>
 
 <div class="container">
-  <!-- PANEL 1: REQUEST OTP -->
   <div class="card">
     <h3>1. Kirim Kode OTP ke Gmail</h3>
-    <label>Nama Pengguna</label>
+    <label>Nama Pengguna / Penerima</label>
     <input type="text" id="reqNama" placeholder="Contoh: Yusuf Mandala">
     <label>Alamat Gmail Tujuan</label>
     <input type="email" id="reqEmail" placeholder="nama@gmail.com">
@@ -50,7 +52,6 @@
     <div id="msgReq" class="alert"></div>
   </div>
 
-  <!-- PANEL 2: SIMULASI KEYPAD -->
   <div class="card">
     <h3>2. Simulasi Keypad 4x4 Loker</h3>
     <div class="otp-display" id="keypadScreen">------</div>
@@ -71,10 +72,19 @@
     <div id="msgKeypad" class="alert"></div>
   </div>
 
-  <!-- PANEL 3: LOG AKTIVITAS -->
+  <div class="card">
+    <h3>3. Akses Sidik Jari HP (WebAuthn)</h3>
+    <p style="font-size: 12px; color: var(--muted); line-height: 1.5;">
+      Gunakan sensor sidik jari bawaan smartphone untuk membuka loker secara langsung tanpa mengetik OTP.
+    </p>
+    <button class="secondary" onclick="daftarBiometrikHP()">1. Daftarkan Sidik Jari HP Ini</button>
+    <button onclick="bukaDenganSidikJariHP()">2. Buka Loker dengan Sidik Jari HP</button>
+    <div id="msgBio" class="alert"></div>
+  </div>
+
   <div class="card full-width">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="border:none; margin:0; padding:0;">Riwayat Akses Loker (Google Sheets)</h3>
+      <h3 style="border:none; margin:0; padding:0;">Riwayat Akses Loker (Live dari Google Sheets)</h3>
       <button class="secondary" style="width:auto; margin:0; padding:6px 12px;" onclick="loadLogs()">Refresh Log</button>
     </div>
     <table>
@@ -89,6 +99,7 @@
 </div>
 
 <script>
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbzhvN3lwWGuW8EjfoAKqWRzVFIeuVUH3CWU1Z1sSekDt3rVtDkXA6i8Zhy2iB5MnAc6tw/exec";
   let otpInput = "";
 
   function showAlert(id, text, isOk) {
@@ -97,7 +108,14 @@
     el.className = "alert " + (isOk ? "ok" : "err");
   }
 
-  function kirimOtp() {
+  // HELPER PANGGIL GAS VIA GET (BEBAS CORS)
+  async function callGAS(paramsObj) {
+    const query = new URLSearchParams(paramsObj).toString();
+    const res = await fetch(GAS_URL + "?" + query);
+    return await res.json();
+  }
+
+  async function kirimOtp() {
     const nama = document.getElementById("reqNama").value.trim();
     const email = document.getElementById("reqEmail").value.trim();
     const tipe = document.getElementById("reqTipe").value;
@@ -105,16 +123,13 @@
     if (!email) return showAlert("msgReq", "Masukkan alamat Gmail terlebih dahulu.", false);
     showAlert("msgReq", "Mengirim OTP ke Gmail...", true);
 
-    // Panggil langsung fungsi di Code.gs tanpa fetch/CORS
-    google.script.run
-      .withSuccessHandler(res => {
-        showAlert("msgReq", res.message, res.status === "ok");
-        loadLogs();
-      })
-      .withFailureHandler(err => {
-        showAlert("msgReq", "Error: " + err.message, false);
-      })
-      .prosesRequestOtp(nama, email, tipe);
+    try {
+      const data = await callGAS({ action: "request_otp", nama, email, tipe });
+      showAlert("msgReq", data.message, data.status === "ok");
+      loadLogs();
+    } catch (e) {
+      showAlert("msgReq", "Error: " + e.message, false);
+    }
   }
 
   function pressKey(num) {
@@ -127,36 +142,83 @@
     document.getElementById("keypadScreen").textContent = otpInput.padEnd(6, "-");
   }
 
-  function verifikasiOtp() {
+  async function verifikasiOtp() {
     if (otpInput.length !== 6) return showAlert("msgKeypad", "Masukkan 6 digit kode OTP.", false);
     showAlert("msgKeypad", "Memverifikasi kode OTP...", true);
 
-    google.script.run
-      .withSuccessHandler(res => {
-        showAlert("msgKeypad", res.message, res.status === "ok");
-        clearKey();
-        loadLogs();
-      })
-      .withFailureHandler(err => {
-        showAlert("msgKeypad", "Error: " + err.message, false);
-      })
-      .prosesVerifikasiOtp(otpInput, "WEB_KEYPAD_SIM");
+    try {
+      const data = await callGAS({ action: "verify_otp", otp: otpInput, sumber: "WEB_KEYPAD_SIM" });
+      showAlert("msgKeypad", data.message, data.status === "ok");
+      clearKey();
+      loadLogs();
+    } catch (e) {
+      showAlert("msgKeypad", "Error: " + e.message, false);
+    }
   }
 
-  function loadLogs() {
-    google.script.run
-      .withSuccessHandler(logs => {
-        const tbody = document.getElementById("logTable");
-        tbody.innerHTML = "";
-        logs.forEach(item => {
-          const color = (item.hasil === "GRANTED" || item.hasil === "SENT") ? "#107e3e" : "#bb0000";
-          tbody.innerHTML += `<tr>
-            <td>${item.waktu}</td><td>${item.nama}</td><td>${item.metode}</td>
-            <td style="font-weight:bold; color:${color};">${item.hasil}</td>
-          </tr>`;
-        });
-      })
-      .ambilDataLog();
+  async function daftarBiometrikHP() {
+    if (!window.PublicKeyCredential) {
+      return showAlert("msgBio", "Browser/perangkat ini tidak mendukung WebAuthn (wajib HTTPS).", false);
+    }
+    try {
+      const challenge = new Uint8Array(32);
+      window.crypto.getRandomValues(challenge);
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge: challenge,
+          rp: { name: "Smart Locker LOCKER-01" },
+          user: { id: new Uint8Array(16), name: "user@locker", displayName: "Pemilik Loker" },
+          pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+          authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+          timeout: 60000
+        }
+      });
+      localStorage.setItem("locker_cred_id", btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
+      showAlert("msgBio", "Sidik jari HP berhasil ditautkan ke browser ini!", true);
+    } catch (err) {
+      showAlert("msgBio", "Pendaftaran dibatalkan atau gagal: " + err.message, false);
+    }
+  }
+
+  async function bukaDenganSidikJariHP() {
+    const savedId = localStorage.getItem("locker_cred_id");
+    if (!savedId) return showAlert("msgBio", "Daftarkan sidik jari HP terlebih dahulu (Langkah 1).", false);
+
+    try {
+      const challenge = new Uint8Array(32);
+      window.crypto.getRandomValues(challenge);
+      const rawId = Uint8Array.from(atob(savedId), c => c.charCodeAt(0));
+
+      await navigator.credentials.get({
+        publicKey: {
+          challenge: challenge,
+          allowCredentials: [{ id: rawId, type: "public-key" }],
+          userVerification: "required",
+          timeout: 60000
+        }
+      });
+
+      const data = await callGAS({ action: "biometric_unlock", nama: "Admin / Pemilik HP" });
+      showAlert("msgBio", data.message, data.status === "ok");
+      loadLogs();
+    } catch (err) {
+      showAlert("msgBio", "Verifikasi sidik jari gagal: " + err.message, false);
+    }
+  }
+
+  async function loadLogs() {
+    try {
+      const data = await callGAS({ action: "get_logs" });
+      const tbody = document.getElementById("logTable");
+      tbody.innerHTML = "";
+      data.logs.forEach(item => {
+        const color = (item.hasil === "GRANTED" || item.hasil === "SENT") ? "#107e3e" : "#bb0000";
+        tbody.innerHTML += `<tr>
+          <td>${item.waktu}</td><td>${item.nama}</td><td>${item.metode}</td>
+          <td style="font-weight:bold; color:${color};">${item.hasil}</td>
+        </tr>`;
+      });
+    } catch (e) {}
   }
 
   window.onload = loadLogs;
