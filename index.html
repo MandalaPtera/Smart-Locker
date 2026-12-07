@@ -1,459 +1,268 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PopBox Smart Locker — Kiosk & Digital Access</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Locker Control Portal</title>
   <style>
     :root {
-      --primary: #e11d48;
-      --primary-dark: #be123c;
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --primary: #0a6ed1;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --border: #d0d7de;
+      --text: #1d2d3e;
+      --muted: #556b82;
+      --success: #107e3e;
+      --danger: #bb0000;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 18px 14px; }
-    
-    .app-shell { width: 100%; max-width: 450px; }
-
-    .hw-bar {
-      background: #1e293b; color: #f8fafc; padding: 12px 14px; border-radius: 12px;
-      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .hw-info { font-size: 11px; line-height: 1.3; }
-    .hw-info strong { display: block; font-size: 12px; color: #38bdf8; }
-    .btn-usb {
-      background: #0284c7; color: #fff; border: none; padding: 8px 12px;
-      border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
-    }
-    .btn-usb.connected { background: #16a34a; }
-
-    .brand-bar {
-      background: linear-gradient(135deg, #e11d48, #fb7185);
-      color: #fff; padding: 20px; border-radius: 16px; margin-bottom: 14px;
-      box-shadow: 0 10px 20px -5px rgba(225, 29, 72, 0.25);
-    }
-    .brand-bar h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.5px; }
-    .brand-bar p { font-size: 12px; opacity: 0.92; margin-top: 4px; }
-
-    .unit-badge {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--surface); border: 1px solid var(--border); padding: 12px 16px;
-      border-radius: 12px; margin-bottom: 14px;
-    }
-    .status-tag {
-      padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;
-      background: #dcfce7; color: #166534;
-    }
-    .status-tag.busy { background: #fef3c7; color: #92400e; }
-    .status-tag.err { background: #fee2e2; color: #991b1b; }
-
-    .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .nav-card {
-      background: var(--surface); border: 2px solid var(--border); border-radius: 12px;
-      padding: 13px; text-align: center; cursor: pointer; transition: 0.2s;
-    }
-    .nav-card.active { border-color: var(--primary); background: #fff1f2; }
-    .nav-card h3 { font-size: 14px; font-weight: 700; color: var(--text); }
-    .nav-card span { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
-
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-    .form-group input {
-      width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
-      font-size: 14px;
-    }
-    .form-group input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px #ffe4e6; }
-
-    .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 14px;
-      font-weight: 700; cursor: pointer; margin-top: 4px;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-wa { background: #16a34a; color: #fff; display: inline-block; text-align: center; text-decoration: none; margin-top: 10px; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); margin-top: 10px; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .pin-receipt {
-      background: #fff1f2; border: 1.5px dashed #fda4af; border-radius: 12px;
-      padding: 16px; text-align: center; margin: 12px 0;
-    }
-    .pin-digits { font-size: 32px; font-weight: 800; letter-spacing: 6px; color: var(--primary); margin: 4px 0; }
-    .pin-input-big { text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 6px; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header { background: #354a5f; color: #fff; padding: 14px 24px; font-weight: 600; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .container { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 18px; }
+    .card h3 { margin: 0 0 12px; font-size: 15px; color: #354a5f; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; }
+    button { width: 100%; margin-top: 14px; padding: 10px; background: var(--primary); color: #fff; border: none; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    button:hover { background: #0854a0; }
+    button.secondary { background: #eef2f6; color: var(--text); border: 1px solid var(--border); }
+    .keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .key-btn { margin-top: 0; padding: 14px; font-size: 16px; background: #f0f4f8; color: var(--text); border: 1px solid var(--border); }
+    .key-btn:hover { background: #dce6f0; }
+    .otp-display { background: #1d2d3e; color: #00ff88; font-family: monospace; font-size: 22px; text-align: center; padding: 10px; border-radius: 4px; letter-spacing: 6px; min-height: 46px; }
+    .alert { margin-top: 10px; padding: 8px 10px; border-radius: 4px; font-size: 12px; display: none; }
+    .alert.ok { display: block; background: #e6f4ea; color: var(--success); border: 1px solid #b7dfbf; }
+    .alert.err { display: block; background: #fce8e6; color: var(--danger); border: 1px solid #f5c2c0; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { background: #f0f4f8; color: var(--muted); }
+    .full-width { grid-column: 1 / -1; }
   </style>
 </head>
 <body>
 
-  <div class="app-shell">
-    <div id="hwBar" class="hw-bar">
-      <div class="hw-info">
-        <strong id="usbStatusTitle">USB Arduino Belum Terhubung</strong>
-        <span id="usbStatusSub">Klik tombol kanan untuk menghubungkan loker</span>
-      </div>
-      <button id="btnConnectUsb" class="btn-usb" onclick="connectArduinoUsb()">Hubungkan USB</button>
-    </div>
+<header>
+  <span>SMART LOCKER PORTAL // LOCKER-01</span>
+  <span style="font-size: 12px; font-weight: normal;">Backend: Google Apps Script</span>
+</header>
 
-    <div class="brand-bar">
-      <h1>PopBox Smart Locker</h1>
-      <p>Penitipan & Pengambilan Barang Otomatis Berbasis PIN Digital</p>
-    </div>
-
-    <div class="unit-badge">
-      <div>
-        <strong style="font-size:14px;">UNIT LOKER #01</strong>
-        <div id="unitSub" style="font-size:12px; color:var(--muted);">Memeriksa ketersediaan...</div>
-      </div>
-      <span id="statusPill" class="status-tag">MEMUAT</span>
-    </div>
-
-    <div class="nav-grid">
-      <div id="tabDrop" class="nav-card active" onclick="switchMode('drop')">
-        <h3>Titip Barang</h3>
-        <span>Drop-Off & Kirim PIN</span>
-      </div>
-      <div id="tabPick" class="nav-card" onclick="switchMode('pick')">
-        <h3>Ambil Barang</h3>
-        <span>Pick-Up Pakai PIN</span>
-      </div>
-    </div>
-
-    <div id="panelDrop" class="card">
-      <div id="dropFormArea">
-        <div class="form-group">
-          <label>Nama Penerima / Peminjam</label>
-          <input type="text" id="inName" placeholder="Contoh: Yusuf" />
-        </div>
-        <div class="form-group">
-          <label>Alamat Email (PIN Otomatis Dikirim ke Email)</label>
-          <input type="email" id="inEmail" placeholder="nama@email.com" />
-        </div>
-        <div class="form-group">
-          <label>Nomor WhatsApp / Telepon</label>
-          <input type="tel" id="inPhone" placeholder="Contoh: 081234567890" />
-        </div>
-        <div class="form-group">
-          <label>Keterangan Barang / Paket</label>
-          <input type="text" id="inNote" placeholder="Contoh: Paket Dokumen / Tas" />
-        </div>
-        <button id="btnSubmitDrop" class="btn btn-primary" onclick="submitDropOff()">
-          Buka Loker & Kirim Kode PIN
-        </button>
-      </div>
-
-      <div id="dropReceiptArea" style="display:none;">
-        <div style="text-align:center;">
-          <strong style="font-size:16px; color:#166534;">Pintu Loker Terbuka!</strong>
-          <p style="font-size:12px; color:var(--muted); margin-top:4px;">Silakan masukkan barang Anda lalu tutup pintu loker.</p>
-        </div>
-
-        <div class="pin-receipt">
-          <span style="font-size:11px; font-weight:700; color:var(--muted);">KODE PIN PENGAMBILAN ANDA</span>
-          <div id="receiptPin" class="pin-digits">------</div>
-          <span id="receiptEmailInfo" style="font-size:12px; color:var(--text);"></span>
-        </div>
-
-        <a id="btnShareWa" href="#" target="_blank" class="btn btn-wa">
-          Kirim Kode PIN ke WhatsApp
-        </a>
-        <button class="btn btn-outline" onclick="resetDropForm()">Selesai</button>
-      </div>
-    </div>
-
-    <div id="panelPick" class="card" style="display:none;">
-      <div style="text-align:center; margin-bottom:14px;">
-        <strong style="font-size:15px;">Masukkan 6-Digit PIN dari Email / WA</strong>
-        <p style="font-size:12px; color:var(--muted); margin-top:4px;">Bisa juga diketik langsung di Keypad loker lalu tekan <b>#</b></p>
-      </div>
-
-      <div class="form-group">
-        <input type="text" id="pickPinInput" class="pin-input-big" maxlength="6" placeholder="000000" />
-      </div>
-
-      <button id="btnSubmitPick" class="btn btn-primary" onclick="submitPickUp()">
-        Verifikasi PIN & Buka Loker
-      </button>
-    </div>
+<div class="container">
+  <!-- PANEL 1: REQUEST OTP VIA GMAIL -->
+  <div class="card">
+    <h3>1. Kirim Kode OTP ke Gmail</h3>
+    <label>Nama Pengguna / Penerima</label>
+    <input type="text" id="reqNama" placeholder="Contoh: Yusuf Mandala">
+    
+    <label>Alamat Gmail Tujuan</label>
+    <input type="email" id="reqEmail" placeholder="nama@gmail.com">
+    
+    <label>Keperluan Akses</label>
+    <select id="reqTipe">
+      <option value="PICKUP">Ambil Barang (Pick-Up)</option>
+      <option value="DROPOFF">Titip Barang (Drop-Off)</option>
+    </select>
+    
+    <button onclick="kirimOtp()">Generate & Kirim OTP ke Gmail</button>
+    <div id="msgReq" class="alert"></div>
   </div>
 
-  <script>
-    // GANTI DENGAN URL /exec LENGKAP DARI DEPLOYMENT APPS SCRIPT KAMU:
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbznGHwGe_IGlMv7-bKPKvVoSvFAyHpHudUAF4gcW1s/exec";
+  <!-- PANEL 2: SIMULASI KEYPAD 4x4 LOKER -->
+  <div class="card">
+    <h3>2. Simulasi Keypad 4x4 Loker</h3>
+    <div class="otp-display" id="keypadScreen">------</div>
+    <div class="keypad-grid">
+      <button class="key-btn" onclick="pressKey('1')">1</button>
+      <button class="key-btn" onclick="pressKey('2')">2</button>
+      <button class="key-btn" onclick="pressKey('3')">3</button>
+      <button class="key-btn" onclick="pressKey('4')">4</button>
+      <button class="key-btn" onclick="pressKey('5')">5</button>
+      <button class="key-btn" onclick="pressKey('6')">6</button>
+      <button class="key-btn" onclick="pressKey('7')">7</button>
+      <button class="key-btn" onclick="pressKey('8')">8</button>
+      <button class="key-btn" onclick="pressKey('9')">9</button>
+      <button class="key-btn" style="color:#bb0000;" onclick="clearKey()">* (Hapus)</button>
+      <button class="key-btn" onclick="pressKey('0')">0</button>
+      <button class="key-btn" style="background:#107e3e;color:#fff;" onclick="verifikasiOtp()"># (OK)</button>
+    </div>
+    <div id="msgKeypad" class="alert"></div>
+  </div>
 
-    let currentActive = null;
-    let serialPort = null;
-    let serialWriter = null;
-    let serialReader = null;
-    let serialBuffer = "";
-    let lastExecutedCmdId = "";
+  <!-- PANEL 3: BUKA VIA SIDIK JARI HP (WEBAUTHN) -->
+  <div class="card">
+    <h3>3. Akses Sidik Jari HP (WebAuthn)</h3>
+    <p style="font-size: 12px; color: var(--muted); line-height: 1.5;">
+      Gunakan sensor sidik jari atau kunci layar bawaan smartphone untuk membuka loker secara langsung tanpa mengetik OTP.
+    </p>
+    <button class="secondary" onclick="daftarBiometrikHP()">1. Daftarkan Sidik Jari HP Ini</button>
+    <button onclick="bukaDenganSidikJariHP()">2. Buka Loker dengan Sidik Jari HP</button>
+    <div id="msgBio" class="alert"></div>
+  </div>
 
-    window.addEventListener("DOMContentLoaded", async () => {
-      if (!("serial" in navigator)) {
-        document.getElementById("hwBar").style.display = "none";
-      } else {
-        const ports = await navigator.serial.getPorts();
-        if (ports.length > 0) {
-          openSerialPort(ports[0]);
-        }
-      }
+  <!-- PANEL 4: LOG AKTIVITAS REAL-TIME -->
+  <div class="card full-width">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="border:none; margin:0; padding:0;">Riwayat Akses Loker (Live dari Google Sheets)</h3>
+      <button class="secondary" style="width:auto; margin:0; padding:6px 12px;" onclick="loadLogs()">Refresh Log</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>Pengguna</th>
+          <th>Metode</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="logTable">
+        <tr><td colspan="4" style="text-align:center;">Memuat data...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
 
-      syncStatus();
-      setInterval(syncStatus, 2500);
-    });
+<script>
+  // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+  const GAS_URL = "PASTE_URL_WEB_APP_DISINI";
+  let otpInput = "";
 
-    // Jembatan JSONP Anti-CORS untuk komunikasi ke Google Apps Script
-    function callGasJsonp(payloadObj) {
-      return new Promise((resolve, reject) => {
-        const cbName = "gasCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-        const script = document.createElement("script");
-        let url = GAS_URL + "?callback=" + cbName + "&t=" + Date.now();
-        if (payloadObj) {
-          url += "&payload=" + encodeURIComponent(JSON.stringify(payloadObj));
-        }
+  function showAlert(id, text, isOk) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = "alert " + (isOk ? "ok" : "err");
+  }
 
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error("Timeout koneksi ke Apps Script (cek URL /exec & akses Siapa Saja)"));
-        }, 12000);
+  // 1. REQUEST OTP KE GMAIL
+  async function kirimOtp() {
+    const nama = document.getElementById("reqNama").value.trim();
+    const email = document.getElementById("reqEmail").value.trim();
+    const tipe = document.getElementById("reqTipe").value;
 
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cbName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
+    if (!email) return showAlert("msgReq", "Masukkan alamat Gmail terlebih dahulu.", false);
+    showAlert("msgReq", "Mengirim OTP ke Gmail...", true);
 
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
-
-        script.onerror = () => {
-          cleanup();
-          reject(new Error("URL Apps Script tidak dapat dimuat (404 / akses ditolak)"));
-        };
-
-        script.src = url;
-        document.body.appendChild(script);
+    try {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "request_otp", nama, email, tipe })
       });
+      const data = await res.json();
+      showAlert("msgReq", data.message, data.status === "ok");
+      loadLogs();
+    } catch (e) {
+      showAlert("msgReq", "Gagal terhubung ke server Apps Script.", false);
     }
+  }
 
-    async function connectArduinoUsb() {
-      try {
-        const port = await navigator.serial.requestPort();
-        await openSerialPort(port);
-      } catch (err) {
-        alert("Gagal menghubungkan USB: " + err.message);
-      }
+  // 2. LOGIKA KEYPAD VIRTUAL
+  function pressKey(num) {
+    if (otpInput.length < 6) {
+      otpInput += num;
+      updateScreen();
     }
+  }
+  function clearKey() {
+    otpInput = "";
+    updateScreen();
+  }
+  function updateScreen() {
+    document.getElementById("keypadScreen").textContent = otpInput.padEnd(6, "-");
+  }
 
-    async function openSerialPort(port) {
-      try {
-        serialPort = port;
-        await serialPort.open({ baudRate: 9600 });
+  async function verifikasiOtp() {
+    if (otpInput.length !== 6) return showAlert("msgKeypad", "Masukkan 6 digit kode OTP.", false);
+    showAlert("msgKeypad", "Memverifikasi kode OTP...", true);
 
-        const btn = document.getElementById("btnConnectUsb");
-        btn.textContent = "USB Terhubung";
-        btn.classList.add("connected");
-        btn.disabled = true;
-
-        document.getElementById("usbStatusTitle").textContent = "Arduino Uno R3 Terhubung";
-        document.getElementById("usbStatusSub").textContent = "Izin USB aktif & tersimpan otomatis";
-
-        const enc = new TextEncoderStream();
-        enc.readable.pipeTo(serialPort.writable);
-        serialWriter = enc.writable.getWriter();
-
-        const dec = new TextDecoderStream();
-        serialPort.readable.pipeTo(dec.writable);
-        serialReader = dec.readable.getReader();
-        readArduinoLoop();
-      } catch (e) {
-        console.log("Port sibuk:", e);
-      }
+    try {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "verify_otp", otp: otpInput, sumber: "WEB_KEYPAD_SIM" })
+      });
+      const data = await res.json();
+      showAlert("msgKeypad", data.message, data.status === "ok");
+      clearKey();
+      loadLogs();
+    } catch (e) {
+      showAlert("msgKeypad", "Error koneksi saat verifikasi.", false);
     }
+  }
 
-    async function sendToArduino(cmd) {
-      if (!serialWriter) return false;
-      await serialWriter.write(cmd + "\n");
-      return true;
+  // 3. WEBAUTHN (SIDIK JARI BAWAAN HP)
+  async function daftarBiometrikHP() {
+    if (!window.PublicKeyCredential) {
+      return showAlert("msgBio", "Browser/perangkat ini tidak mendukung WebAuthn (wajib HTTPS).", false);
     }
-
-    async function readArduinoLoop() {
-      while (true) {
-        const { value, done } = await serialReader.read();
-        if (done) break;
-        serialBuffer += value;
-        let lines = serialBuffer.split(/\r?\n/);
-        serialBuffer = lines.pop();
-
-        lines.forEach(line => {
-          const msg = line.trim();
-          if (!msg) return;
-
-          if (msg.startsWith("AUTH:PIN:")) {
-            const typedPin = msg.split(":")[2].trim();
-            if (currentActive && String(currentActive.pin).trim() === typedPin) {
-              sendToArduino("OPEN");
-              callGasJsonp({ action: "pickup", pin: typedPin, source: "KEYPAD_HARDWARE" }).catch(() => {});
-            }
-          }
-        });
-      }
-    }
-
-    async function syncStatus() {
-      const pill = document.getElementById("statusPill");
-      const sub = document.getElementById("unitSub");
-      const btnDrop = document.getElementById("btnSubmitDrop");
-
-      try {
-        const res = await callGasJsonp(null);
-        if (!res || !res.success) throw new Error("Respon server tidak valid");
-
-        currentActive = res.activeSession;
-        pill.classList.remove("err");
-
-        if (currentActive) {
-          pill.textContent = "TERISI";
-          pill.classList.add("busy");
-          sub.textContent = "Digunakan oleh: " + currentActive.name;
-          btnDrop.disabled = true;
-          btnDrop.textContent = "Loker Sedang Terisi";
-        } else {
-          pill.textContent = "TERSEDIA";
-          pill.classList.remove("busy");
-          sub.textContent = "Siap digunakan untuk penitipan";
-          btnDrop.disabled = false;
-          btnDrop.textContent = "Buka Loker & Kirim Kode PIN";
+    try {
+      const challenge = new Uint8Array(32);
+      window.crypto.getRandomValues(challenge);
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge: challenge,
+          rp: { name: "Smart Locker LOCKER-01" },
+          user: { id: new Uint8Array(16), name: "user@locker", displayName: "Pemilik Loker" },
+          pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+          authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+          timeout: 60000
         }
-
-        if (serialWriter && res.queue && res.queue.status === "PENDING" && res.queue.cmdId !== lastExecutedCmdId) {
-          lastExecutedCmdId = res.queue.cmdId;
-          await sendToArduino(res.queue.command);
-          callGasJsonp({ action: "updateCommandStatus", status: "DONE", detail: "Selesai via USB" }).catch(() => {});
-        }
-      } catch (e) {
-        pill.textContent = "ERROR";
-        pill.classList.add("err");
-        sub.textContent = e.message;
-      }
+      });
+      localStorage.setItem("locker_cred_id", btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
+      showAlert("msgBio", "Sidik jari HP berhasil ditautkan ke browser ini!", true);
+    } catch (err) {
+      showAlert("msgBio", "Pendaftaran dibatalkan atau gagal: " + err.message, false);
     }
+  }
 
-    function switchMode(mode) {
-      document.getElementById("tabDrop").classList.toggle("active", mode === "drop");
-      document.getElementById("tabPick").classList.toggle("active", mode === "pick");
-      document.getElementById("panelDrop").style.display = (mode === "drop") ? "block" : "none";
-      document.getElementById("panelPick").style.display = (mode === "pick") ? "block" : "none";
+  async function bukaDenganSidikJariHP() {
+    const savedId = localStorage.getItem("locker_cred_id");
+    if (!savedId) return showAlert("msgBio", "Daftarkan sidik jari HP terlebih dahulu (Langkah 1).", false);
+
+    try {
+      const challenge = new Uint8Array(32);
+      window.crypto.getRandomValues(challenge);
+      const rawId = Uint8Array.from(atob(savedId), c => c.charCodeAt(0));
+
+      await navigator.credentials.get({
+        publicKey: {
+          challenge: challenge,
+          allowCredentials: [{ id: rawId, type: "public-key" }],
+          userVerification: "required",
+          timeout: 60000
+        }
+      });
+
+      // Jika sidik jari HP cocok, kirim perintah buka ke .gs
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "biometric_unlock", nama: "Admin / Pemilik HP" })
+      });
+      const data = await res.json();
+      showAlert("msgBio", data.message, data.status === "ok");
+      loadLogs();
+    } catch (err) {
+      showAlert("msgBio", "Verifikasi sidik jari gagal: " + err.message, false);
     }
+  }
 
-    async function submitDropOff() {
-      const name = document.getElementById("inName").value.trim();
-      const email = document.getElementById("inEmail").value.trim();
-      const phone = document.getElementById("inPhone").value.trim();
-      const note = document.getElementById("inNote").value.trim() || "Paket / Barang";
+  // 4. LOAD RIWAYAT LOG
+  async function loadLogs() {
+    if (GAS_URL.includes("PASTE_URL")) return;
+    try {
+      const res = await fetch(GAS_URL + "?action=get_logs");
+      const data = await res.json();
+      const tbody = document.getElementById("logTable");
+      tbody.innerHTML = "";
+      data.logs.forEach(item => {
+        const color = item.hasil === "GRANTED" || item.hasil === "SENT" ? "#107e3e" : "#bb0000";
+        tbody.innerHTML += `<tr>
+          <td>${item.waktu}</td>
+          <td>${item.nama}</td>
+          <td>${item.metode}</td>
+          <td style="font-weight:bold; color:${color};">${item.hasil}</td>
+        </tr>`;
+      });
+    } catch (e) {}
+  }
 
-      if (!name || (!email && !phone)) {
-        alert("Isi Nama dan minimal Email atau Nomor WhatsApp.");
-        return;
-      }
-
-      const btn = document.getElementById("btnSubmitDrop");
-      btn.disabled = true;
-      btn.textContent = "Membuat PIN & Membuka Loker...";
-
-      try {
-        const res = await callGasJsonp({ action: "dropoff", name, email, phone, note });
-        if (!res || !res.success) {
-          alert((res && res.message) || "Gagal memproses penitipan.");
-          syncStatus();
-          return;
-        }
-
-        if (serialWriter && res.cmdId) {
-          lastExecutedCmdId = res.cmdId;
-          await sendToArduino("OPEN");
-          callGasJsonp({ action: "updateCommandStatus", status: "DONE", detail: "Langsung via USB" }).catch(() => {});
-        }
-
-        document.getElementById("dropFormArea").style.display = "none";
-        document.getElementById("dropReceiptArea").style.display = "block";
-        document.getElementById("receiptPin").textContent = res.pin;
-        document.getElementById("receiptEmailInfo").textContent = res.emailSent
-          ? "Terkirim otomatis ke Email: " + email
-          : "Simpan kode PIN di atas untuk mengambil barang.";
-
-        let cleanPhone = phone.replace(/[^0-9]/g, "");
-        if (cleanPhone.startsWith("0")) cleanPhone = "62" + cleanPhone.slice(1);
-        const waMsg = encodeURIComponent(
-          `Halo *${res.name}*,\nBarang Anda (*${res.note}*) telah tersimpan di *PopBox Smart Locker #01*.\n\n` +
-          `Kode PIN Pengambilan: *${res.pin}*\n(Ketik PIN di keypad loker lalu tekan *#* atau masukkan di website).`
-        );
-        const waBtn = document.getElementById("btnShareWa");
-        if (cleanPhone) {
-          waBtn.style.display = "block";
-          waBtn.href = `https://wa.me/${cleanPhone}?text=${waMsg}`;
-        } else {
-          waBtn.style.display = "none";
-        }
-
-        syncStatus();
-      } catch (err) {
-        alert("Gagal terhubung ke server: " + err.message);
-        btn.disabled = false;
-        btn.textContent = "Buka Loker & Kirim Kode PIN";
-      }
-    }
-
-    function resetDropForm() {
-      document.getElementById("inName").value = "";
-      document.getElementById("inEmail").value = "";
-      document.getElementById("inPhone").value = "";
-      document.getElementById("inNote").value = "";
-      document.getElementById("dropFormArea").style.display = "block";
-      document.getElementById("dropReceiptArea").style.display = "none";
-    }
-
-    async function submitPickUp() {
-      const pin = document.getElementById("pickPinInput").value.trim();
-      if (pin.length < 4) {
-        alert("Masukkan 6-digit kode PIN Anda.");
-        return;
-      }
-
-      const btn = document.getElementById("btnSubmitPick");
-      btn.disabled = true;
-      btn.textContent = "Memverifikasi PIN...";
-
-      try {
-        const res = await callGasJsonp({ action: "pickup", pin: pin, source: "WEB" });
-        btn.disabled = false;
-        btn.textContent = "Verifikasi PIN & Buka Loker";
-
-        if (!res || !res.success) {
-          alert((res && res.message) || "PIN tidak valid!");
-          return;
-        }
-
-        if (serialWriter && res.cmdId) {
-          lastExecutedCmdId = res.cmdId;
-          await sendToArduino("OPEN");
-          callGasJsonp({ action: "updateCommandStatus", status: "DONE", detail: "Pick-Up USB" }).catch(() => {});
-        }
-
-        alert("PIN Valid! Pintu Loker #01 terbuka. Silakan ambil barang Anda (" + res.note + ").");
-        document.getElementById("pickPinInput").value = "";
-        switchMode("drop");
-        syncStatus();
-      } catch (err) {
-        alert("Gagal verifikasi: " + err.message);
-        btn.disabled = false;
-        btn.textContent = "Verifikasi PIN & Buka Loker";
-      }
-    }
-  </script>
+  window.onload = loadLogs;
+</script>
 </body>
 </html>
