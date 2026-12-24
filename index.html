@@ -34,7 +34,6 @@
       padding-bottom: 40px;
     }
 
-    /* Header Bar */
     .topbar {
       background-color: var(--bg-card);
       border-bottom: 1px solid var(--border);
@@ -84,7 +83,6 @@
       background: var(--sap-blue-soft);
     }
 
-    /* Layout Container */
     .container {
       max-width: 720px;
       margin: 24px auto;
@@ -94,7 +92,6 @@
       gap: 20px;
     }
 
-    /* Card */
     .card {
       background-color: var(--bg-card);
       border: 1px solid var(--border);
@@ -116,7 +113,6 @@
       margin-bottom: 16px;
     }
 
-    /* Locker Grid */
     .locker-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -173,7 +169,6 @@
       color: var(--status-busy-text);
     }
 
-    /* Form Elements */
     .form-group {
       margin-bottom: 14px;
     }
@@ -224,7 +219,6 @@
       cursor: not-allowed;
     }
 
-    /* Alert Box */
     .alert {
       margin-top: 14px;
       padding: 12px 14px;
@@ -247,7 +241,6 @@
       border: 1px solid #FFCDD2;
     }
 
-    /* Guide List */
     .steps {
       padding-left: 18px;
       font-size: 13px;
@@ -276,7 +269,6 @@
   </header>
 
   <main class="container">
-    <!-- Status Loker -->
     <section class="card">
       <h2 class="card-title">Status Ketersediaan Loker</h2>
       <p class="card-subtitle">Pilih unit loker yang berstatus TERSEDIA untuk mendapatkan kode akses OTP.</p>
@@ -285,7 +277,6 @@
       </div>
     </section>
 
-    <!-- Form Permintaan OTP -->
     <section class="card">
       <h2 class="card-title">Permintaan Kode OTP</h2>
       <p class="card-subtitle">PIN 6-digit akan dikirimkan ke email Anda dan berlaku selama 15 menit.</p>
@@ -314,7 +305,6 @@
       <div id="alertBox" class="alert"></div>
     </section>
 
-    <!-- Panduan Singkat -->
     <section class="card">
       <h2 class="card-title">Panduan Penggunaan</h2>
       <ol class="steps">
@@ -327,19 +317,13 @@
   </main>
 
   <script>
-    // GANTI DENGAN URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT ANDA
-    const WEB_APP_URL = "TEMPEL_URL_WEB_APP_EXEC_DI_SINI";
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzhvN3lwWGuW8EjfoAKqWRzVFIeuVUH3CWU1Z1sSekDt3rVtDkXA6i8Zhy2iB5MnAc6tw/exec";
 
     let selectedLokerId = "L01";
 
     async function muatStatusLoker() {
       const grid = document.getElementById("lockerGrid");
       const select = document.getElementById("lokerSelect");
-
-      if (!WEB_APP_URL || WEB_APP_URL.includes("TEMPEL_URL")) {
-        grid.innerHTML = '<p class="empty-state">Silakan isi <strong>WEB_APP_URL</strong> di dalam file index.html terlebih dahulu.</p>';
-        return;
-      }
 
       grid.innerHTML = '<p class="empty-state">Memuat data loker...</p>';
 
@@ -358,14 +342,12 @@
         data.lokers.forEach(item => {
           const isAvailable = String(item.status).toUpperCase() === "TERSEDIA";
 
-          // Tambah ke dropdown
           const opt = document.createElement("option");
           opt.value = item.id;
           opt.textContent = item.id + " (" + item.status + ")";
           if (!isAvailable) opt.disabled = true;
           select.appendChild(opt);
 
-          // Tambah ke grid kartu loker
           const div = document.createElement("div");
           div.className = "locker-item" + (isAvailable ? "" : " busy") + (item.id === selectedLokerId && isAvailable ? " selected" : "");
           div.innerHTML = `
@@ -385,7 +367,6 @@
           grid.appendChild(div);
         });
 
-        // Pilih otomatis loker pertama yang tersedia
         const firstAvailable = data.lokers.find(l => String(l.status).toUpperCase() === "TERSEDIA");
         if (firstAvailable) {
           selectedLokerId = firstAvailable.id;
@@ -408,17 +389,10 @@
       alertBox.className = "alert";
       alertBox.textContent = "";
 
-      if (!WEB_APP_URL || WEB_APP_URL.includes("TEMPEL_URL")) {
-        alertBox.className = "alert error";
-        alertBox.textContent = "URL Web App (/exec) belum dimasukkan di kode index.html.";
-        return;
-      }
-
       btn.disabled = true;
       btn.textContent = "Mengirim OTP...";
 
       try {
-        // Menggunakan Content-Type text/plain untuk menghindari preflight CORS di Google Apps Script
         const res = await fetch(WEB_APP_URL, {
           method: "POST",
           headers: {
@@ -452,7 +426,6 @@
       }
     }
 
-    // Muat status pertama kali saat halaman dibuka
     muatStatusLoker();
   </script>
 </body>
