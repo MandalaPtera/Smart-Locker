@@ -90,7 +90,10 @@
 
     async function muatData() {
       try {
-        const res = await fetch(`${WEB_APP_URL}?action=getDashboard`);
+        const res = await fetch(`${WEB_APP_URL}?action=getDashboard`, {
+          method: "GET",
+          redirect: "follow"
+        });
         const data = await res.json();
         const badge = document.getElementById("statusBadge");
         badge.textContent = data.status || "TERSEDIA";
@@ -118,11 +121,15 @@
       const msg = document.getElementById("ctrlMsg");
       msg.textContent = "Mengirim perintah ke loker...";
       try {
-        await fetch(`${WEB_APP_URL}?action=open`);
+        await fetch(`${WEB_APP_URL}?action=open`, {
+          method: "GET",
+          mode: "no-cors",
+          redirect: "follow"
+        });
         msg.textContent = "Perintah OPEN terkirim. Loker akan terbuka dalam beberapa detik.";
-        setTimeout(muatData, 1500);
+        setTimeout(muatData, 2000);
       } catch (e) {
-        msg.textContent = "Gagal mengirim perintah.";
+        msg.textContent = "Gagal mengirim perintah: " + e.message;
       }
     }
 
@@ -131,15 +138,22 @@
       const msg = document.getElementById("otpMsg");
       if (!email) { msg.textContent = "Masukkan email terlebih dahulu."; return; }
       msg.textContent = "Mengirim OTP ke Gmail...";
+      const url = `${WEB_APP_URL}?action=requestOTP&email=${encodeURIComponent(email)}`;
       try {
-        const res = await fetch(`${WEB_APP_URL}?action=requestOTP&email=${encodeURIComponent(email)}`);
+        const res = await fetch(url, { method: "GET", redirect: "follow" });
         const data = await res.json();
         msg.textContent = data.ok
           ? "OTP terkirim ke email! Ketik di keypad lalu tekan #."
           : (data.msg || "Gagal mengirim OTP.");
         setTimeout(muatData, 1500);
       } catch (e) {
-        msg.textContent = "Gagal terhubung ke server.";
+        try {
+          await fetch(url, { method: "GET", mode: "no-cors", redirect: "follow" });
+          msg.textContent = "Permintaan OTP sudah dikirim! Silakan cek inbox/spam Gmail Anda.";
+          setTimeout(muatData, 2000);
+        } catch (err2) {
+          msg.textContent = "Gagal terhubung ke server: " + err2.message;
+        }
       }
     }
 
