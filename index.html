@@ -3,225 +3,457 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Locker Control Portal</title>
+  <title>Smart Locker System</title>
   <style>
-    :root { --primary: #0a6ed1; --bg: #f5f7fa; --card: #ffffff; --border: #d0d7de; --text: #1d2d3e; --muted: #556b82; --success: #107e3e; --danger: #bb0000; }
-    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    header { background: #354a5f; color: #fff; padding: 14px 24px; font-weight: 600; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
-    .container { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 18px; }
-    .card h3 { margin: 0 0 12px; font-size: 15px; color: #354a5f; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
-    input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; }
-    button { width: 100%; margin-top: 14px; padding: 10px; background: var(--primary); color: #fff; border: none; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 13px; }
-    button:hover { background: #0854a0; }
-    button.secondary { background: #eef2f6; color: var(--text); border: 1px solid var(--border); }
-    .keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .key-btn { margin-top: 0; padding: 14px; font-size: 16px; background: #f0f4f8; color: var(--text); border: 1px solid var(--border); }
-    .otp-display { background: #1d2d3e; color: #00ff88; font-family: monospace; font-size: 22px; text-align: center; padding: 10px; border-radius: 4px; letter-spacing: 6px; }
-    .alert { margin-top: 10px; padding: 8px 10px; border-radius: 4px; font-size: 12px; display: none; }
-    .alert.ok { display: block; background: #e6f4ea; color: var(--success); border: 1px solid #b7dfbf; }
-    .alert.err { display: block; background: #fce8e6; color: var(--danger); border: 1px solid #f5c2c0; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
-    th { background: #f0f4f8; color: var(--muted); }
-    .full-width { grid-column: 1 / -1; }
+    :root {
+      --bg-page: #F5F6F7;
+      --bg-card: #FFFFFF;
+      --sap-blue: #0070F2;
+      --sap-blue-hover: #0057C2;
+      --sap-blue-soft: #EBF5FE;
+      --text-primary: #1D2D3E;
+      --text-secondary: #556B82;
+      --border: #D9E0E6;
+      --status-ok-bg: #E8F5E9;
+      --status-ok-text: #1B5E20;
+      --status-busy-bg: #FFEBEE;
+      --status-busy-text: #B71C1C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    /* Header Bar */
+    .topbar {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background-color: var(--sap-blue);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .btn-refresh {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--sap-blue);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-refresh:hover {
+      background: var(--sap-blue-soft);
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Card */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(29, 45, 62, 0.04);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    /* Locker Grid */
+    .locker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    .locker-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+      background-color: var(--bg-card);
+    }
+
+    .locker-item:hover {
+      border-color: var(--sap-blue);
+    }
+
+    .locker-item.selected {
+      border: 2px solid var(--sap-blue);
+      background-color: var(--sap-blue-soft);
+    }
+
+    .locker-item.busy {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .locker-id {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .status-ok {
+      background-color: var(--status-ok-bg);
+      color: var(--status-ok-text);
+    }
+
+    .status-busy {
+      background-color: var(--status-busy-bg);
+      color: var(--status-busy-text);
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-primary);
+      background-color: #FFFFFF;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--sap-blue);
+      box-shadow: 0 0 0 2px rgba(0, 112, 242, 0.12);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background-color: var(--sap-blue);
+      color: #FFFFFF;
+      border: none;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--sap-blue-hover);
+    }
+
+    .btn-primary:disabled {
+      background-color: #9BB8D9;
+      cursor: not-allowed;
+    }
+
+    /* Alert Box */
+    .alert {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .alert.success {
+      display: block;
+      background-color: var(--status-ok-bg);
+      color: var(--status-ok-text);
+      border: 1px solid #C8E6C9;
+    }
+
+    .alert.error {
+      display: block;
+      background-color: var(--status-busy-bg);
+      color: var(--status-busy-text);
+      border: 1px solid #FFCDD2;
+    }
+
+    /* Guide List */
+    .steps {
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .steps li {
+      margin-bottom: 6px;
+    }
+
+    .empty-state {
+      font-size: 13px;
+      color: var(--text-secondary);
+      padding: 12px 0;
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <span>SMART LOCKER PORTAL // LOCKER-01</span>
-  <span style="font-size: 12px; font-weight: normal;">GitHub Pages + Google Apps Script</span>
-</header>
-
-<div class="container">
-  <div class="card">
-    <h3>1. Kirim Kode OTP ke Gmail</h3>
-    <label>Nama Pengguna / Penerima</label>
-    <input type="text" id="reqNama" placeholder="Contoh: Yusuf Mandala">
-    <label>Alamat Gmail Tujuan</label>
-    <input type="email" id="reqEmail" placeholder="nama@gmail.com">
-    <label>Keperluan Akses</label>
-    <select id="reqTipe">
-      <option value="PICKUP">Ambil Barang (Pick-Up)</option>
-      <option value="DROPOFF">Titip Barang (Drop-Off)</option>
-    </select>
-    <button onclick="kirimOtp()">Generate & Kirim OTP ke Gmail</button>
-    <div id="msgReq" class="alert"></div>
-  </div>
-
-  <div class="card">
-    <h3>2. Simulasi Keypad 4x4 Loker</h3>
-    <div class="otp-display" id="keypadScreen">------</div>
-    <div class="keypad-grid">
-      <button class="key-btn" onclick="pressKey('1')">1</button>
-      <button class="key-btn" onclick="pressKey('2')">2</button>
-      <button class="key-btn" onclick="pressKey('3')">3</button>
-      <button class="key-btn" onclick="pressKey('4')">4</button>
-      <button class="key-btn" onclick="pressKey('5')">5</button>
-      <button class="key-btn" onclick="pressKey('6')">6</button>
-      <button class="key-btn" onclick="pressKey('7')">7</button>
-      <button class="key-btn" onclick="pressKey('8')">8</button>
-      <button class="key-btn" onclick="pressKey('9')">9</button>
-      <button class="key-btn" style="color:#bb0000;" onclick="clearKey()">* (Hapus)</button>
-      <button class="key-btn" onclick="pressKey('0')">0</button>
-      <button class="key-btn" style="background:#107e3e;color:#fff;" onclick="verifikasiOtp()"># (OK)</button>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">SL-01</span>
+      <span class="brand-title">Smart Locker Portal</span>
     </div>
-    <div id="msgKeypad" class="alert"></div>
-  </div>
+    <button class="btn-refresh" onclick="muatStatusLoker()">Perbarui Status</button>
+  </header>
 
-  <div class="card">
-    <h3>3. Akses Sidik Jari HP (WebAuthn)</h3>
-    <p style="font-size: 12px; color: var(--muted); line-height: 1.5;">
-      Gunakan sensor sidik jari bawaan smartphone untuk membuka loker secara langsung tanpa mengetik OTP.
-    </p>
-    <button class="secondary" onclick="daftarBiometrikHP()">1. Daftarkan Sidik Jari HP Ini</button>
-    <button onclick="bukaDenganSidikJariHP()">2. Buka Loker dengan Sidik Jari HP</button>
-    <div id="msgBio" class="alert"></div>
-  </div>
+  <main class="container">
+    <!-- Status Loker -->
+    <section class="card">
+      <h2 class="card-title">Status Ketersediaan Loker</h2>
+      <p class="card-subtitle">Pilih unit loker yang berstatus TERSEDIA untuk mendapatkan kode akses OTP.</p>
+      <div id="lockerGrid" class="locker-grid">
+        <p class="empty-state">Memuat data loker...</p>
+      </div>
+    </section>
 
-  <div class="card full-width">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="border:none; margin:0; padding:0;">Riwayat Akses Loker (Live dari Google Sheets)</h3>
-      <button class="secondary" style="width:auto; margin:0; padding:6px 12px;" onclick="loadLogs()">Refresh Log</button>
-    </div>
-    <table>
-      <thead>
-        <tr><th>Waktu</th><th>Pengguna</th><th>Metode</th><th>Status</th></tr>
-      </thead>
-      <tbody id="logTable">
-        <tr><td colspan="4" style="text-align:center;">Memuat data...</td></tr>
-      </tbody>
-    </table>
-  </div>
-</div>
+    <!-- Form Permintaan OTP -->
+    <section class="card">
+      <h2 class="card-title">Permintaan Kode OTP</h2>
+      <p class="card-subtitle">PIN 6-digit akan dikirimkan ke email Anda dan berlaku selama 15 menit.</p>
 
-<script>
-  const GAS_URL = "https://script.google.com/macros/s/AKfycbzhvN3lwWGuW8EjfoAKqWRzVFIeuVUH3CWU1Z1sSekDt3rVtDkXA6i8Zhy2iB5MnAc6tw/exec";
-  let otpInput = "";
+      <form id="otpForm" onsubmit="kirimPermintaanOTP(event)">
+        <div class="form-group">
+          <label for="lokerSelect">Unit Loker</label>
+          <select id="lokerSelect" required>
+            <option value="L01">L01</option>
+          </select>
+        </div>
 
-  function showAlert(id, text, isOk) {
-    const el = document.getElementById(id);
-    el.textContent = text;
-    el.className = "alert " + (isOk ? "ok" : "err");
-  }
+        <div class="form-group">
+          <label for="namaInput">Nama Pengguna</label>
+          <input type="text" id="namaInput" placeholder="Masukkan nama lengkap" required>
+        </div>
 
-  // HELPER PANGGIL GAS VIA GET (BEBAS CORS)
-  async function callGAS(paramsObj) {
-    const query = new URLSearchParams(paramsObj).toString();
-    const res = await fetch(GAS_URL + "?" + query);
-    return await res.json();
-  }
+        <div class="form-group">
+          <label for="emailInput">Alamat Email (Gmail / Aktif)</label>
+          <input type="email" id="emailInput" placeholder="nama@email.com" required>
+        </div>
 
-  async function kirimOtp() {
-    const nama = document.getElementById("reqNama").value.trim();
-    const email = document.getElementById("reqEmail").value.trim();
-    const tipe = document.getElementById("reqTipe").value;
+        <button type="submit" id="submitBtn" class="btn-primary">Kirim Kode OTP</button>
+      </form>
 
-    if (!email) return showAlert("msgReq", "Masukkan alamat Gmail terlebih dahulu.", false);
-    showAlert("msgReq", "Mengirim OTP ke Gmail...", true);
+      <div id="alertBox" class="alert"></div>
+    </section>
 
-    try {
-      const data = await callGAS({ action: "request_otp", nama, email, tipe });
-      showAlert("msgReq", data.message, data.status === "ok");
-      loadLogs();
-    } catch (e) {
-      showAlert("msgReq", "Error: " + e.message, false);
-    }
-  }
+    <!-- Panduan Singkat -->
+    <section class="card">
+      <h2 class="card-title">Panduan Penggunaan</h2>
+      <ol class="steps">
+        <li>Pilih unit loker yang tersedia, isi nama dan alamat email aktif, lalu klik <strong>Kirim Kode OTP</strong>.</li>
+        <li>Periksa kotak masuk (atau folder spam) email Anda untuk melihat 6-digit kode OTP.</li>
+        <li>Pada keypad loker fisik, ketik 6-digit OTP tersebut lalu tekan tombol <strong>#</strong>.</li>
+        <li>Setelah berhasil terbuka, kode OTP otomatis hangus dan status loker kembali tersedia.</li>
+      </ol>
+    </section>
+  </main>
 
-  function pressKey(num) {
-    if (otpInput.length < 6) { otpInput += num; updateScreen(); }
-  }
-  function clearKey() {
-    otpInput = ""; updateScreen();
-  }
-  function updateScreen() {
-    document.getElementById("keypadScreen").textContent = otpInput.padEnd(6, "-");
-  }
+  <script>
+    // GANTI DENGAN URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT ANDA
+    const WEB_APP_URL = "TEMPEL_URL_WEB_APP_EXEC_DI_SINI";
 
-  async function verifikasiOtp() {
-    if (otpInput.length !== 6) return showAlert("msgKeypad", "Masukkan 6 digit kode OTP.", false);
-    showAlert("msgKeypad", "Memverifikasi kode OTP...", true);
+    let selectedLokerId = "L01";
 
-    try {
-      const data = await callGAS({ action: "verify_otp", otp: otpInput, sumber: "WEB_KEYPAD_SIM" });
-      showAlert("msgKeypad", data.message, data.status === "ok");
-      clearKey();
-      loadLogs();
-    } catch (e) {
-      showAlert("msgKeypad", "Error: " + e.message, false);
-    }
-  }
+    async function muatStatusLoker() {
+      const grid = document.getElementById("lockerGrid");
+      const select = document.getElementById("lokerSelect");
 
-  async function daftarBiometrikHP() {
-    if (!window.PublicKeyCredential) {
-      return showAlert("msgBio", "Browser/perangkat ini tidak mendukung WebAuthn (wajib HTTPS).", false);
-    }
-    try {
-      const challenge = new Uint8Array(32);
-      window.crypto.getRandomValues(challenge);
-      const cred = await navigator.credentials.create({
-        publicKey: {
-          challenge: challenge,
-          rp: { name: "Smart Locker LOCKER-01" },
-          user: { id: new Uint8Array(16), name: "user@locker", displayName: "Pemilik Loker" },
-          pubKeyCredParams: [{ type: "public-key", alg: -7 }],
-          authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
-          timeout: 60000
+      if (!WEB_APP_URL || WEB_APP_URL.includes("TEMPEL_URL")) {
+        grid.innerHTML = '<p class="empty-state">Silakan isi <strong>WEB_APP_URL</strong> di dalam file index.html terlebih dahulu.</p>';
+        return;
+      }
+
+      grid.innerHTML = '<p class="empty-state">Memuat data loker...</p>';
+
+      try {
+        const res = await fetch(WEB_APP_URL + "?action=STATUS");
+        const data = await res.json();
+
+        if (!data.ok || !data.lokers || data.lokers.length === 0) {
+          grid.innerHTML = '<p class="empty-state">Belum ada data loker di sheet LOKER.</p>';
+          return;
         }
-      });
-      localStorage.setItem("locker_cred_id", btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
-      showAlert("msgBio", "Sidik jari HP berhasil ditautkan ke browser ini!", true);
-    } catch (err) {
-      showAlert("msgBio", "Pendaftaran dibatalkan atau gagal: " + err.message, false);
-    }
-  }
 
-  async function bukaDenganSidikJariHP() {
-    const savedId = localStorage.getItem("locker_cred_id");
-    if (!savedId) return showAlert("msgBio", "Daftarkan sidik jari HP terlebih dahulu (Langkah 1).", false);
+        grid.innerHTML = "";
+        select.innerHTML = "";
 
-    try {
-      const challenge = new Uint8Array(32);
-      window.crypto.getRandomValues(challenge);
-      const rawId = Uint8Array.from(atob(savedId), c => c.charCodeAt(0));
+        data.lokers.forEach(item => {
+          const isAvailable = String(item.status).toUpperCase() === "TERSEDIA";
 
-      await navigator.credentials.get({
-        publicKey: {
-          challenge: challenge,
-          allowCredentials: [{ id: rawId, type: "public-key" }],
-          userVerification: "required",
-          timeout: 60000
+          // Tambah ke dropdown
+          const opt = document.createElement("option");
+          opt.value = item.id;
+          opt.textContent = item.id + " (" + item.status + ")";
+          if (!isAvailable) opt.disabled = true;
+          select.appendChild(opt);
+
+          // Tambah ke grid kartu loker
+          const div = document.createElement("div");
+          div.className = "locker-item" + (isAvailable ? "" : " busy") + (item.id === selectedLokerId && isAvailable ? " selected" : "");
+          div.innerHTML = `
+            <div class="locker-id">${item.id}</div>
+            <span class="status-pill ${isAvailable ? "status-ok" : "status-busy"}">${item.status}</span>
+          `;
+
+          if (isAvailable) {
+            div.onclick = () => {
+              selectedLokerId = item.id;
+              select.value = item.id;
+              document.querySelectorAll(".locker-item").forEach(el => el.classList.remove("selected"));
+              div.classList.add("selected");
+            };
+          }
+
+          grid.appendChild(div);
+        });
+
+        // Pilih otomatis loker pertama yang tersedia
+        const firstAvailable = data.lokers.find(l => String(l.status).toUpperCase() === "TERSEDIA");
+        if (firstAvailable) {
+          selectedLokerId = firstAvailable.id;
+          select.value = firstAvailable.id;
         }
-      });
-
-      const data = await callGAS({ action: "biometric_unlock", nama: "Admin / Pemilik HP" });
-      showAlert("msgBio", data.message, data.status === "ok");
-      loadLogs();
-    } catch (err) {
-      showAlert("msgBio", "Verifikasi sidik jari gagal: " + err.message, false);
+      } catch (err) {
+        grid.innerHTML = '<p class="empty-state">Gagal memuat status loker. Pastikan Web App sudah di-deploy dengan akses <strong>Anyone</strong>.</p>';
+      }
     }
-  }
 
-  async function loadLogs() {
-    try {
-      const data = await callGAS({ action: "get_logs" });
-      const tbody = document.getElementById("logTable");
-      tbody.innerHTML = "";
-      data.logs.forEach(item => {
-        const color = (item.hasil === "GRANTED" || item.hasil === "SENT") ? "#107e3e" : "#bb0000";
-        tbody.innerHTML += `<tr>
-          <td>${item.waktu}</td><td>${item.nama}</td><td>${item.metode}</td>
-          <td style="font-weight:bold; color:${color};">${item.hasil}</td>
-        </tr>`;
-      });
-    } catch (e) {}
-  }
+    async function kirimPermintaanOTP(event) {
+      event.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      const alertBox = document.getElementById("alertBox");
 
-  window.onload = loadLogs;
-</script>
+      const loker = document.getElementById("lokerSelect").value;
+      const nama = document.getElementById("namaInput").value.trim();
+      const email = document.getElementById("emailInput").value.trim();
+
+      alertBox.className = "alert";
+      alertBox.textContent = "";
+
+      if (!WEB_APP_URL || WEB_APP_URL.includes("TEMPEL_URL")) {
+        alertBox.className = "alert error";
+        alertBox.textContent = "URL Web App (/exec) belum dimasukkan di kode index.html.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Mengirim OTP...";
+
+      try {
+        // Menggunakan Content-Type text/plain untuk menghindari preflight CORS di Google Apps Script
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({
+            action: "REQUEST_OTP",
+            loker: loker,
+            nama: nama,
+            email: email
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.ok) {
+          alertBox.className = "alert success";
+          alertBox.textContent = data.msg || ("Kode OTP berhasil dikirim ke " + email);
+          document.getElementById("otpForm").reset();
+          muatStatusLoker();
+        } else {
+          alertBox.className = "alert error";
+          alertBox.textContent = data.msg || data.error || "Gagal mengirim OTP.";
+        }
+      } catch (err) {
+        alertBox.className = "alert error";
+        alertBox.textContent = "Koneksi gagal (Failed to fetch). Cek URL /exec dan izin akses Anyone di Apps Script.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kirim Kode OTP";
+      }
+    }
+
+    // Muat status pertama kali saat halaman dibuka
+    muatStatusLoker();
+  </script>
 </body>
 </html>
