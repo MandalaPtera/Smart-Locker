@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Locker — Layanan Loker Mandiri</title>
   <style>
     :root {
@@ -13,20 +14,18 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --green: #16a34a;
-      --tg: #229ed9;
+      --discord: #5865f2;
+      --discord-dark: #4752c4;
       --radius: 22px;
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
 
     body {
       margin: 0;
       background:
         radial-gradient(circle at top right, rgba(227, 30, 36, 0.08), transparent 40%),
-        radial-gradient(circle at bottom left, rgba(34, 158, 217, 0.06), transparent 40%),
+        radial-gradient(circle at bottom left, rgba(88, 101, 242, 0.08), transparent 40%),
         var(--bg);
       color: var(--text);
       display: flex;
@@ -46,22 +45,11 @@
       overflow: hidden;
     }
 
-    header::before, header::after {
-      content: "";
-      position: absolute;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      pointer-events: none;
-    }
-    header::before { width: 160px; height: 160px; top: -40px; right: -40px; }
-    header::after { width: 110px; height: 110px; bottom: 10px; left: -30px; }
-
     .top-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
       background: rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(6px);
       padding: 6px 14px;
       border-radius: 999px;
       font-size: 0.78rem;
@@ -70,10 +58,7 @@
     }
 
     .dot-live {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #4ade80;
+      width: 8px; height: 8px; border-radius: 50%; background: #4ade80;
       animation: pulse 1.8s infinite;
     }
 
@@ -83,458 +68,183 @@
       100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
     }
 
-    .brand {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 12px;
-      font-size: 1.75rem;
-      font-weight: 900;
-    }
-
+    .brand { display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 1.75rem; font-weight: 900; }
     .brand-icon {
-      background: #fff;
-      color: var(--red);
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
+      background: #fff; color: var(--red); width: 46px; height: 46px;
+      border-radius: 14px; display: grid; place-items: center;
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
     }
 
-    header p {
-      margin: 8px 0 0;
-      font-size: 0.94rem;
-      opacity: 0.92;
-    }
+    header p { margin: 8px 0 0; font-size: 0.94rem; opacity: 0.92; }
 
-    .container {
-      width: 100%;
-      max-width: 440px;
-      margin: -42px auto 32px;
-      padding: 0 16px;
-      flex: 1;
-      position: relative;
-      z-index: 2;
-    }
+    .container { width: 100%; max-width: 440px; margin: -42px auto 32px; padding: 0 16px; flex: 1; }
 
     .info-strip {
       background: rgba(255, 255, 255, 0.95);
       border-radius: 16px;
       padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      display: flex; justify-content: space-between; align-items: center;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
-      margin-bottom: 14px;
-      font-size: 0.84rem;
-    }
-
-    .info-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-    }
-
-    .info-item span {
-      color: var(--muted);
-      font-weight: 500;
-      font-size: 0.78rem;
-      display: block;
+      margin-bottom: 14px; font-size: 0.84rem;
     }
 
     .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 24px 22px;
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
-      border: 1px solid #f1f5f9;
-      animation: slideUp 0.35s ease;
+      background: var(--card); border-radius: var(--radius); padding: 24px 22px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.09); border: 1px solid #f1f5f9;
     }
 
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .card h2 { margin: 0 0 6px; font-size: 1.25rem; text-align: center; }
+    .desc { margin: 0 0 18px; font-size: 0.88rem; color: var(--muted); text-align: center; line-height: 1.5; }
 
-    .card h2 {
-      margin: 0 0 6px;
-      font-size: 1.25rem;
-      text-align: center;
-    }
-
-    .desc {
-      margin: 0 0 18px;
-      font-size: 0.88rem;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.5;
-    }
-
-    /* Switcher Metode Email / Telegram */
     .method-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #f1f5f9;
-      padding: 5px;
-      border-radius: 14px;
-      gap: 5px;
-      margin-bottom: 18px;
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: #f1f5f9; padding: 5px; border-radius: 14px; gap: 5px; margin-bottom: 18px;
     }
 
     .method-btn {
-      border: none;
-      background: transparent;
-      padding: 10px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.2s ease;
+      border: none; background: transparent; padding: 10px; border-radius: 10px;
+      font-size: 0.88rem; font-weight: 700; color: var(--muted); cursor: pointer;
     }
 
-    .method-btn.active.email {
-      background: var(--red);
-      color: #fff;
-      box-shadow: 0 3px 10px rgba(227, 30, 36, 0.25);
-    }
+    .method-btn.active.discord { background: var(--discord); color: #fff; }
+    .method-btn.active.email { background: var(--red); color: #fff; }
 
-    .method-btn.active.tg {
-      background: var(--tg);
-      color: #fff;
-      box-shadow: 0 3px 10px rgba(34, 158, 217, 0.28);
-    }
-
-    label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: #334155;
-    }
-
-    .input-wrap {
-      position: relative;
-      margin-bottom: 16px;
-    }
-
-    .input-wrap svg {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      pointer-events: none;
-    }
+    label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; color: #334155; }
 
     input, select {
-      width: 100%;
-      padding: 14px 14px 14px 44px;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      font-size: 0.96rem;
-      outline: none;
-      background: #f8fafc;
-      color: var(--text);
-      transition: all 0.2s ease;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--red);
-      background: #fff;
-      box-shadow: 0 0 0 4px rgba(227, 30, 36, 0.1);
+      width: 100%; padding: 14px; border: 1.5px solid var(--border); border-radius: 14px;
+      font-size: 0.96rem; outline: none; background: #f8fafc; margin-bottom: 16px;
     }
 
     .btn-primary {
-      width: 100%;
-      background: linear-gradient(135deg, var(--red) 0%, var(--red-light) 100%);
-      color: #fff;
-      border: none;
-      padding: 15px;
-      border-radius: 14px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 8px 18px rgba(227, 30, 36, 0.28);
-      transition: transform 0.15s ease, opacity 0.2s;
+      width: 100%; background: linear-gradient(135deg, var(--discord-dark) 0%, var(--discord) 100%);
+      color: #fff; border: none; padding: 15px; border-radius: 14px; font-size: 1rem;
+      font-weight: 800; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px;
     }
 
-    .btn-primary.tg-mode {
-      background: linear-gradient(135deg, #1b87bd 0%, var(--tg) 100%);
-      box-shadow: 0 8px 18px rgba(34, 158, 217, 0.28);
-    }
-
-    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary.email-mode { background: linear-gradient(135deg, var(--red) 0%, var(--red-light) 100%); }
     .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
 
     .btn-secondary {
-      width: 100%;
-      background: #f1f5f9;
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      padding: 13px;
-      border-radius: 14px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 12px;
+      width: 100%; background: #f1f5f9; color: var(--text); border: 1.5px solid var(--border);
+      padding: 13px; border-radius: 14px; font-size: 0.92rem; font-weight: 700; cursor: pointer; margin-top: 12px;
     }
 
-    .spinner {
-      width: 18px;
-      height: 18px;
-      border: 2.5px solid rgba(255, 255, 255, 0.35);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      display: none;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .status {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      display: none;
-      text-align: center;
-    }
+    .status { margin-top: 14px; padding: 12px; border-radius: 12px; font-size: 0.86rem; font-weight: 600; display: none; text-align: center; }
     .status.err { display: block; background: #fee2e2; color: #991b1b; }
 
-    .tg-tip {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.78rem;
-      margin-bottom: 14px;
-      line-height: 1.4;
-      display: none;
+    #view-success { display: none; text-align: center; }
+    .otp-display {
+      background: #0f172a; color: #4ade80; font-size: 2.1rem; font-weight: 900;
+      letter-spacing: 6px; padding: 14px; border-radius: 16px; margin: 14px 0 8px;
     }
-
-    #view-success {
-      display: none;
-      text-align: center;
-      animation: slideUp 0.35s ease;
-    }
-
-    .check-circle {
-      width: 68px;
-      height: 68px;
-      background: #dcfce7;
-      color: var(--green);
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      margin: 0 auto 14px;
-    }
-
-    .countdown-box {
-      background: #f8fafc;
-      border: 1.5px dashed #cbd5e1;
-      border-radius: 14px;
-      padding: 14px;
-      margin: 18px 0;
-    }
-
-    .countdown-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .countdown-time {
-      font-size: 1.8rem;
-      font-weight: 900;
-      color: var(--red);
-      letter-spacing: 2px;
-      margin-top: 4px;
-    }
-
-    .hint-box {
-      background: #fff7ed;
-      border: 1px solid #fed7aa;
-      color: #9a3412;
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.82rem;
-      line-height: 1.45;
-      font-weight: 600;
-    }
-
-    footer {
-      text-align: center;
-      font-size: 0.78rem;
-      color: var(--muted);
-      padding: 16px 16px 24px;
-    }
+    .countdown-box { background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 14px; padding: 14px; margin: 16px 0; }
+    .countdown-time { font-size: 1.8rem; font-weight: 900; color: var(--red); letter-spacing: 2px; }
+    footer { text-align: center; font-size: 0.78rem; color: var(--muted); padding: 16px; }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="top-pill">
-      <div class="dot-live"></div>
-      LOKER AKTIF &amp; SIAP DIGUNAKAN
-    </div>
+    <div class="top-pill"><div class="dot-live"></div>LOKER AKTIF</div>
     <div class="brand">
-      <div class="brand-icon">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-      </div>
+      <div class="brand-icon">🔒</div>
       <span>SMART LOCKER</span>
     </div>
-    <p>Layanan Loker Mandiri — Cepat, Mudah &amp; Aman</p>
+    <p>Layanan Loker Mandiri — Cepat &amp; Gratis</p>
   </header>
 
   <main class="container">
     <div class="info-strip">
-      <div class="info-item">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e31e24" stroke-width="2.2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
-        <div>
-          <strong id="live-clock">--:--:--</strong>
-          <span>Waktu Lokal (WIB)</span>
-        </div>
-      </div>
-      <div class="info-item" style="text-align:right;">
-        <div>
-          <strong style="color:#16a34a;">Email &amp; Telegram</strong>
-          <span>Verifikasi Instan</span>
-        </div>
-      </div>
+      <div><strong id="live-clock">--:--:--</strong> <span style="color:#64748b;font-size:0.78rem;">WIB</span></div>
+      <div><strong style="color:#16a34a;">Discord &amp; Email</strong></div>
     </div>
 
     <section class="card">
       <div id="view-form">
         <h2>Buka Loker Sekarang</h2>
-        <p class="desc">Pilih cara menerima kode OTP 6 digit sekali pakai untuk membuka loker.</p>
+        <p class="desc">Buat kode OTP 6 digit untuk membuka pintu loker melalui keypad.</p>
 
         <div class="method-tabs">
-          <button class="method-btn active email" id="tab-email" onclick="pilihMetode('email')">📧 Email</button>
-          <button class="method-btn tg" id="tab-tg" onclick="pilihMetode('tg')">✈️ Telegram</button>
+          <button class="method-btn active discord" id="tab-discord" onclick="pilihMetode('discord')">👾 Discord</button>
+          <button class="method-btn email" id="tab-email" onclick="pilihMetode('email')">📧 Email</button>
         </div>
 
-        <div class="tg-tip" id="tg-tip">
-          Pastikan Anda sudah klik <strong>Start</strong> pada bot Telegram loker terlebih dahulu, lalu masukkan <strong>Chat ID</strong> Anda di bawah.
-        </div>
-
-        <label id="input-label" for="otp-target">Alamat Email Anda</label>
-        <div class="input-wrap">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-            <polyline points="22,6 12,13 2,6"></polyline>
-          </svg>
-          <input type="email" id="otp-target" placeholder="contoh@gmail.com" />
-        </div>
+        <label id="input-label" for="otp-target">Nama / Keterangan Anda</label>
+        <input type="text" id="otp-target" placeholder="Contoh: Yusuf" />
 
         <label for="otp-durasi">Masa Berlaku Kode OTP</label>
-        <div class="input-wrap">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
-          <select id="otp-durasi">
-            <option value="5">5 Menit</option>
-            <option value="10" selected>10 Menit (Disarankan)</option>
-            <option value="30">30 Menit</option>
-          </select>
-        </div>
+        <select id="otp-durasi">
+          <option value="5">5 Menit</option>
+          <option value="10" selected>10 Menit (Disarankan)</option>
+          <option value="30">30 Menit</option>
+        </select>
 
-        <button class="btn-primary" id="btn-otp" onclick="kirimOTP()">
-          <span class="spinner" id="btn-spinner"></span>
-          <span id="btn-text">Kirim Kode OTP ke Email</span>
+        <button class="btn-primary" id="btn-otp" onclick="prosesOTP()">
+          <span id="btn-text">Kirim OTP ke Discord</span>
         </button>
 
         <div id="status-otp" class="status"></div>
       </div>
 
       <div id="view-success">
-        <div class="check-circle">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
-        <h2>Kode OTP Terkirim!</h2>
+        <h2>Kode OTP Siap!</h2>
         <p class="desc" id="success-text"></p>
-
+        <div class="otp-display" id="otp-box">------</div>
         <div class="countdown-box">
-          <div class="countdown-label">SISA WAKTU BERLAKU KODE</div>
+          <div style="font-size:0.78rem;color:#64748b;font-weight:600;">SISA WAKTU BERLAKU</div>
           <div class="countdown-time" id="countdown-timer">10:00</div>
         </div>
-
-        <div class="hint-box">
-          Ketik 6 digit kode OTP di <strong>keypad Smart Locker</strong> lalu tekan tombol <strong>#</strong> untuk membuka pintu.
-        </div>
-
-        <button class="btn-secondary" onclick="kembaliKeForm()">Kirim Ulang / Ganti Tujuan</button>
+        <button class="btn-secondary" onclick="kembaliKeForm()">Buat Kode Baru</button>
       </div>
     </section>
   </main>
 
-  <footer>
-    <strong>Smart Locker System</strong> &bull; Aman &amp; Otomatis
-  </footer>
+  <footer><strong>Smart Locker System</strong> &bull; GitHub Pages &amp; Discord Webhook</footer>
 
   <script>
-    let metodeAktif = 'email';
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzhvN3lwWGuW8EjfoAKqWRzVFIeuVUH3CWU1Z1sSekDt3rVtDkXA6i8Zhy2iB5MnAc6tw/exec";
+    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1586067797769851023/tVFleKqN5af2DOKNiND7Re3pjlkwa5DQVNg51_D5fJWtJB_MS-eY9yor5cZj4lp0M669";
+
+    let metodeAktif = 'discord';
     let countdownInterval = null;
 
-    function updateClock() {
+    setInterval(() => {
       const now = new Date();
       document.getElementById('live-clock').textContent =
         String(now.getHours()).padStart(2, '0') + ':' +
         String(now.getMinutes()).padStart(2, '0') + ':' +
         String(now.getSeconds()).padStart(2, '0');
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
+    }, 1000);
 
     function pilihMetode(m) {
       metodeAktif = m;
+      const tabDiscord = document.getElementById('tab-discord');
       const tabEmail = document.getElementById('tab-email');
-      const tabTg = document.getElementById('tab-tg');
       const input = document.getElementById('otp-target');
       const label = document.getElementById('input-label');
       const btn = document.getElementById('btn-otp');
       const btnText = document.getElementById('btn-text');
-      const tip = document.getElementById('tg-tip');
       document.getElementById('status-otp').className = 'status';
 
-      if (m === 'email') {
+      if (m === 'discord') {
+        tabDiscord.classList.add('active');
+        tabEmail.classList.remove('active');
+        label.textContent = 'Nama / Keterangan Anda';
+        input.type = 'text';
+        input.placeholder = 'Contoh: Yusuf';
+        input.value = '';
+        btn.classList.remove('email-mode');
+        btnText.textContent = 'Kirim OTP ke Discord';
+      } else {
         tabEmail.classList.add('active');
-        tabTg.classList.remove('active');
+        tabDiscord.classList.remove('active');
         label.textContent = 'Alamat Email Anda';
         input.type = 'email';
         input.placeholder = 'contoh@gmail.com';
         input.value = '';
-        btn.classList.remove('tg-mode');
-        btnText.textContent = 'Kirim Kode OTP ke Email';
-        tip.style.display = 'none';
-      } else {
-        tabTg.classList.add('active');
-        tabEmail.classList.remove('active');
-        label.textContent = 'Chat ID Telegram Anda';
-        input.type = 'text';
-        input.placeholder = 'Contoh: 123456789';
-        input.value = '';
-        btn.classList.add('tg-mode');
-        btnText.textContent = 'Kirim Kode OTP ke Telegram';
-        tip.style.display = 'block';
+        btn.classList.add('email-mode');
+        btnText.textContent = 'Kirim OTP ke Email';
       }
     }
 
@@ -544,78 +254,72 @@
       box.textContent = pesan;
     }
 
-    function setLoading(isLoading) {
-      const btn = document.getElementById('btn-otp');
-      const spinner = document.getElementById('btn-spinner');
-      const text = document.getElementById('btn-text');
-      btn.disabled = isLoading;
-      spinner.style.display = isLoading ? 'inline-block' : 'none';
-      text.textContent = isLoading
-        ? 'Mengirim OTP...'
-        : (metodeAktif === 'email' ? 'Kirim Kode OTP ke Email' : 'Kirim Kode OTP ke Telegram');
-    }
-
     function mulaiCountdown(menit) {
       clearInterval(countdownInterval);
       let sisa = menit * 60;
       const el = document.getElementById('countdown-timer');
       const render = () => {
-        el.textContent =
-          String(Math.floor(sisa / 60)).padStart(2, '0') + ':' +
-          String(sisa % 60).padStart(2, '0');
+        el.textContent = String(Math.floor(sisa / 60)).padStart(2, '0') + ':' + String(sisa % 60).padStart(2, '0');
       };
       render();
       countdownInterval = setInterval(() => {
         sisa--;
-        if (sisa <= 0) {
-          clearInterval(countdownInterval);
-          el.textContent = 'EXPIRED';
-          return;
-        }
+        if (sisa <= 0) { clearInterval(countdownInterval); el.textContent = 'EXPIRED'; return; }
         render();
       }, 1000);
     }
 
-    function kirimOTP() {
+    async function prosesOTP() {
       const target = document.getElementById('otp-target').value.trim();
       const durasi = parseInt(document.getElementById('otp-durasi').value, 10);
+      const btn = document.getElementById('btn-otp');
       document.getElementById('status-otp').className = 'status';
 
-      if (metodeAktif === 'email' && (!target || !target.includes('@'))) {
-        showError('Mohon masukkan alamat email yang valid.');
-        return;
-      }
-      if (metodeAktif === 'tg' && !/^-?\d+$/.test(target)) {
-        showError('Chat ID Telegram harus berupa angka.');
-        return;
-      }
+      if (metodeAktif === 'discord') {
+        if (!target) { showError('Isi nama atau keterangan terlebih dahulu.'); return; }
 
-      setLoading(true);
+        const otp = String(Math.floor(100000 + Math.random() * 900000));
+        btn.disabled = true;
 
-      const runner = google.script.run
-        .withSuccessHandler(function(teks) {
-          setLoading(false);
-          if (teks && teks.startsWith('OK')) {
-            document.getElementById('view-form').style.display = 'none';
-            document.getElementById('view-success').style.display = 'block';
-            document.getElementById('success-text').textContent =
-              metodeAktif === 'email'
-                ? 'Kode dikirim ke email ' + target + '. Cek inbox atau spam Anda.'
-                : 'Kode dikirim ke Telegram (Chat ID: ' + target + ').';
-            mulaiCountdown(durasi);
-          } else {
-            showError(teks || 'Gagal mengirim OTP. Coba lagi.');
-          }
-        })
-        .withFailureHandler(function(err) {
-          setLoading(false);
-          showError('Terjadi kesalahan: ' + err.message);
-        });
+        try {
+          // 1. Simpan OTP ke Google Sheets
+          await fetch(`${GAS_URL}?action=addcustompin&pin=${encodeURIComponent(otp)}&durasi=${encodeURIComponent(durasi)}`, { mode: 'no-cors' });
 
-      if (metodeAktif === 'email') {
-        runner.kirimOtpEmail(target, durasi);
+          // 2. Kirim ke Discord langsung dari browser
+          await fetch(DISCORD_WEBHOOK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              content: `🔐 **Kode OTP Smart Locker**\nNama: **${target}**\nKode: \`${otp}\`\nBerlaku: **${durasi} menit**\nKetik di keypad lalu tekan **#**.`
+            })
+          });
+
+          btn.disabled = false;
+          document.getElementById('view-form').style.display = 'none';
+          document.getElementById('view-success').style.display = 'block';
+          document.getElementById('success-text').textContent = 'Kode OTP sudah dikirim ke channel Discord dan aktif di sistem loker.';
+          document.getElementById('otp-box').textContent = otp;
+          document.getElementById('otp-box').style.display = 'block';
+          mulaiCountdown(durasi);
+        } catch (err) {
+          btn.disabled = false;
+          showError('Gagal mengirim: ' + err.message);
+        }
       } else {
-        runner.kirimOtpTelegram(target, durasi);
+        if (!target || !target.includes('@')) { showError('Masukkan alamat email yang valid.'); return; }
+        btn.disabled = true;
+        try {
+          await fetch(`${GAS_URL}?action=requestotp&email=${encodeURIComponent(target)}&durasi=${encodeURIComponent(durasi)}`, { mode: 'no-cors' });
+          btn.disabled = false;
+          document.getElementById('view-form').style.display = 'none';
+          document.getElementById('view-success').style.display = 'block';
+          document.getElementById('success-text').textContent = `Kode OTP sedang dikirim ke ${target}. Cek inbox atau spam Anda.`;
+          document.getElementById('otp-box').style.display = 'none';
+          mulaiCountdown(durasi);
+        } catch (err) {
+          btn.disabled = false;
+          showError('Gagal mengirim: ' + err.message);
+        }
       }
     }
 
@@ -623,7 +327,6 @@
       clearInterval(countdownInterval);
       document.getElementById('view-success').style.display = 'none';
       document.getElementById('view-form').style.display = 'block';
-      document.getElementById('status-otp').className = 'status';
     }
   </script>
 </body>
