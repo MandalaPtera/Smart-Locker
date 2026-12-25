@@ -2,19 +2,19 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Locker — Akses PIN & OTP</title>
+  <title>Smart Locker — Layanan Loker Mandiri</title>
   <style>
     :root {
       --red: #e31e24;
-      --red-dark: #b9161b;
-      --bg: #f4f6f8;
+      --red-light: #ff4d4f;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
       --green: #16a34a;
-      --radius: 16px;
+      --tg: #229ed9;
+      --radius: 22px;
     }
 
     * {
@@ -24,7 +24,10 @@
 
     body {
       margin: 0;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at top right, rgba(227, 30, 36, 0.08), transparent 40%),
+        radial-gradient(circle at bottom left, rgba(34, 158, 217, 0.06), transparent 40%),
+        var(--bg);
       color: var(--text);
       display: flex;
       flex-direction: column;
@@ -32,107 +35,177 @@
     }
 
     header {
-      background: var(--red);
+      background: linear-gradient(135deg, #c81016 0%, var(--red) 55%, var(--red-light) 100%);
       color: #fff;
-      padding: 24px 20px 44px;
+      padding: 28px 20px 64px;
       text-align: center;
-      border-bottom-left-radius: 28px;
-      border-bottom-right-radius: 28px;
-      box-shadow: 0 6px 18px rgba(227, 30, 36, 0.25);
+      border-bottom-left-radius: 34px;
+      border-bottom-right-radius: 34px;
+      box-shadow: 0 12px 30px rgba(227, 30, 36, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before, header::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+    header::before { width: 160px; height: 160px; top: -40px; right: -40px; }
+    header::after { width: 110px; height: 110px; bottom: 10px; left: -30px; }
+
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
     }
 
     .brand {
-      display: inline-flex;
+      display: flex;
+      justify-content: center;
       align-items: center;
-      gap: 10px;
-      font-size: 1.6rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
+      gap: 12px;
+      font-size: 1.75rem;
+      font-weight: 900;
     }
 
-    .brand-badge {
+    .brand-icon {
       background: #fff;
       color: var(--red);
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
       display: grid;
       place-items: center;
-      font-weight: 900;
-      font-size: 1.2rem;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
     }
 
     header p {
       margin: 8px 0 0;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       opacity: 0.92;
     }
 
     .container {
       width: 100%;
       max-width: 440px;
-      margin: -28px auto 32px;
+      margin: -42px auto 32px;
       padding: 0 16px;
       flex: 1;
+      position: relative;
+      z-index: 2;
     }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .info-strip {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .info-item span {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.78rem;
+      display: block;
+    }
+
+    .card {
       background: var(--card);
-      padding: 6px;
-      border-radius: 14px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-      gap: 4px;
-      margin-bottom: 16px;
+      border-radius: var(--radius);
+      padding: 24px 22px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
+      border: 1px solid #f1f5f9;
+      animation: slideUp 0.35s ease;
     }
 
-    .tab-btn {
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+      text-align: center;
+    }
+
+    .desc {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* Switcher Metode Email / Telegram */
+    .method-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 14px;
+      gap: 5px;
+      margin-bottom: 18px;
+    }
+
+    .method-btn {
       border: none;
       background: transparent;
-      padding: 10px 6px;
+      padding: 10px;
       border-radius: 10px;
-      font-size: 0.84rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
-    .tab-btn.active {
+    .method-btn.active.email {
       background: var(--red);
       color: #fff;
-      box-shadow: 0 2px 8px rgba(227, 30, 36, 0.3);
+      box-shadow: 0 3px 10px rgba(227, 30, 36, 0.25);
     }
 
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 22px 20px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-      display: none;
-    }
-
-    .card.active {
-      display: block;
-      animation: fadeIn 0.2s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .card h2 {
-      margin: 0 0 6px;
-      font-size: 1.15rem;
-    }
-
-    .card .desc {
-      margin: 0 0 18px;
-      font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.45;
+    .method-btn.active.tg {
+      background: var(--tg);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(34, 158, 217, 0.28);
     }
 
     label {
@@ -140,319 +213,417 @@
       font-size: 0.82rem;
       font-weight: 700;
       margin-bottom: 6px;
-      color: #374151;
+      color: #334155;
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .input-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
     }
 
     input, select {
       width: 100%;
-      padding: 13px 14px;
+      padding: 14px 14px 14px 44px;
       border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.98rem;
-      margin-bottom: 14px;
+      border-radius: 14px;
+      font-size: 0.96rem;
       outline: none;
-      transition: border-color 0.2s;
+      background: #f8fafc;
+      color: var(--text);
+      transition: all 0.2s ease;
     }
 
     input:focus, select:focus {
       border-color: var(--red);
-    }
-
-    input.pin-input {
-      font-size: 1.4rem;
-      letter-spacing: 6px;
-      text-align: center;
-      font-weight: 700;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(227, 30, 36, 0.1);
     }
 
     .btn-primary {
       width: 100%;
-      background: var(--red);
+      background: linear-gradient(135deg, var(--red) 0%, var(--red-light) 100%);
       color: #fff;
       border: none;
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 0.98rem;
+      padding: 15px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 18px rgba(227, 30, 36, 0.28);
+      transition: transform 0.15s ease, opacity 0.2s;
+    }
+
+    .btn-primary.tg-mode {
+      background: linear-gradient(135deg, #1b87bd 0%, var(--tg) 100%);
+      box-shadow: 0 8px 18px rgba(34, 158, 217, 0.28);
+    }
+
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
+      margin-top: 12px;
     }
 
-    .btn-primary:hover {
-      background: var(--red-dark);
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
     }
 
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     .status {
       margin-top: 14px;
       padding: 12px 14px;
       border-radius: 12px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       display: none;
       text-align: center;
     }
+    .status.err { display: block; background: #fee2e2; color: #991b1b; }
 
-    .status.ok {
-      display: block;
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .status.err {
-      display: block;
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .status.loading {
-      display: block;
-      background: #f3f4f6;
-      color: #374151;
-    }
-
-    .pin-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .pin-item {
-      border: 1.5px solid var(--border);
+    .tg-tip {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
       border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      margin-bottom: 14px;
+      line-height: 1.4;
+      display: none;
     }
 
-    .pin-code {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 3px;
-      color: var(--red);
+    #view-success {
+      display: none;
+      text-align: center;
+      animation: slideUp 0.35s ease;
     }
 
-    .pin-meta {
+    .check-circle {
+      width: 68px;
+      height: 68px;
+      background: #dcfce7;
+      color: var(--green);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+    }
+
+    .countdown-box {
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      margin: 18px 0;
+    }
+
+    .countdown-label {
       font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 2px;
+      font-weight: 600;
     }
 
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #fef2f2;
+    .countdown-time {
+      font-size: 1.8rem;
+      font-weight: 900;
       color: var(--red);
+      letter-spacing: 2px;
+      margin-top: 4px;
     }
 
-    .badge.otp {
-      background: #eff6ff;
-      color: #1d4ed8;
-    }
-
-    .empty-msg {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.88rem;
-      padding: 20px 0;
+    .hint-box {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      font-weight: 600;
     }
 
     footer {
       text-align: center;
       font-size: 0.78rem;
       color: var(--muted);
-      padding: 16px;
+      padding: 16px 16px 24px;
     }
   </style>
 </head>
 <body>
 
   <header>
+    <div class="top-pill">
+      <div class="dot-live"></div>
+      LOKER AKTIF &amp; SIAP DIGUNAKAN
+    </div>
     <div class="brand">
-      <div class="brand-badge">SL</div>
+      <div class="brand-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
       <span>SMART LOCKER</span>
     </div>
-    <p>Portal Akses OTP &amp; PIN Loker Otomatis</p>
+    <p>Layanan Loker Mandiri — Cepat, Mudah &amp; Aman</p>
   </header>
 
   <main class="container">
-    <div class="tabs">
-      <button class="tab-btn active" onclick="bukaTab('otp', this)">Minta OTP</button>
-      <button class="tab-btn" onclick="bukaTab('custom', this)">PIN Custom</button>
-      <button class="tab-btn" onclick="bukaTab('list', this)">PIN Aktif</button>
+    <div class="info-strip">
+      <div class="info-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e31e24" stroke-width="2.2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <div>
+          <strong id="live-clock">--:--:--</strong>
+          <span>Waktu Lokal (WIB)</span>
+        </div>
+      </div>
+      <div class="info-item" style="text-align:right;">
+        <div>
+          <strong style="color:#16a34a;">Email &amp; Telegram</strong>
+          <span>Verifikasi Instan</span>
+        </div>
+      </div>
     </div>
 
-    <section id="tab-otp" class="card active">
-      <h2>Minta Kode OTP</h2>
-      <p class="desc">Masukkan email aktif Anda. Kode OTP 6 digit (sekali pakai) akan dikirim untuk membuka loker.</p>
+    <section class="card">
+      <div id="view-form">
+        <h2>Buka Loker Sekarang</h2>
+        <p class="desc">Pilih cara menerima kode OTP 6 digit sekali pakai untuk membuka loker.</p>
 
-      <label for="otp-email">Alamat Email</label>
-      <input type="email" id="otp-email" placeholder="contoh@gmail.com" />
+        <div class="method-tabs">
+          <button class="method-btn active email" id="tab-email" onclick="pilihMetode('email')">📧 Email</button>
+          <button class="method-btn tg" id="tab-tg" onclick="pilihMetode('tg')">✈️ Telegram</button>
+        </div>
 
-      <label for="otp-durasi">Masa Berlaku OTP</label>
-      <select id="otp-durasi">
-        <option value="5">5 Menit</option>
-        <option value="10" selected>10 Menit</option>
-        <option value="30">30 Menit</option>
-        <option value="60">1 Jam</option>
-      </select>
+        <div class="tg-tip" id="tg-tip">
+          Pastikan Anda sudah klik <strong>Start</strong> pada bot Telegram loker terlebih dahulu, lalu masukkan <strong>Chat ID</strong> Anda di bawah.
+        </div>
 
-      <button class="btn-primary" id="btn-otp" onclick="kirimOTP()">Kirim OTP ke Email</button>
-      <div id="status-otp" class="status"></div>
-    </section>
+        <label id="input-label" for="otp-target">Alamat Email Anda</label>
+        <div class="input-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+          <input type="email" id="otp-target" placeholder="contoh@gmail.com" />
+        </div>
 
-    <section id="tab-custom" class="card">
-      <h2>Buat PIN Custom</h2>
-      <p class="desc">Tambahkan PIN bebas (4–8 angka). ESP32 akan langsung mengenalinya lewat Wi-Fi tanpa upload ulang.</p>
+        <label for="otp-durasi">Masa Berlaku Kode OTP</label>
+        <div class="input-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <select id="otp-durasi">
+            <option value="5">5 Menit</option>
+            <option value="10" selected>10 Menit (Disarankan)</option>
+            <option value="30">30 Menit</option>
+          </select>
+        </div>
 
-      <label for="custom-pin">PIN Baru (4–8 Angka)</label>
-      <input type="text" id="custom-pin" class="pin-input" maxlength="8" inputmode="numeric" placeholder="••••••" />
+        <button class="btn-primary" id="btn-otp" onclick="kirimOTP()">
+          <span class="spinner" id="btn-spinner"></span>
+          <span id="btn-text">Kirim Kode OTP ke Email</span>
+        </button>
 
-      <label for="custom-durasi">Masa Berlaku</label>
-      <select id="custom-durasi">
-        <option value="0" selected>Permanen (Sampai dihapus)</option>
-        <option value="30">30 Menit</option>
-        <option value="60">1 Jam</option>
-        <option value="1440">24 Jam</option>
-      </select>
+        <div id="status-otp" class="status"></div>
+      </div>
 
-      <button class="btn-primary" id="btn-custom" onclick="simpanPinCustom()">Simpan PIN ke Loker</button>
-      <div id="status-custom" class="status"></div>
-    </section>
+      <div id="view-success">
+        <div class="check-circle">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h2>Kode OTP Terkirim!</h2>
+        <p class="desc" id="success-text"></p>
 
-    <section id="tab-list" class="card">
-      <h2>PIN &amp; OTP Aktif</h2>
-      <p class="desc">Daftar kode yang saat ini tersimpan dan siap digunakan di keypad Smart Locker.</p>
+        <div class="countdown-box">
+          <div class="countdown-label">SISA WAKTU BERLAKU KODE</div>
+          <div class="countdown-time" id="countdown-timer">10:00</div>
+        </div>
 
-      <button class="btn-primary" onclick="muatDaftarPin()">Refresh Daftar</button>
-      <div id="pin-list-container" class="pin-list">
-        <div class="empty-msg">Tekan "Refresh Daftar" untuk memuat data.</div>
+        <div class="hint-box">
+          Ketik 6 digit kode OTP di <strong>keypad Smart Locker</strong> lalu tekan tombol <strong>#</strong> untuk membuka pintu.
+        </div>
+
+        <button class="btn-secondary" onclick="kembaliKeForm()">Kirim Ulang / Ganti Tujuan</button>
       </div>
     </section>
   </main>
 
   <footer>
-    Smart Locker System &bull; Powered by ESP32 &amp; Google Apps Script
+    <strong>Smart Locker System</strong> &bull; Aman &amp; Otomatis
   </footer>
 
   <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbzhvN3lwWGuW8EjfoAKqWRzVFIeuVUH3CWU1Z1sSekDt3rVtDkXA6i8Zhy2iB5MnAc6tw/exec";
+    let metodeAktif = 'email';
+    let countdownInterval = null;
 
-    function bukaTab(nama, el) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
-      document.getElementById('tab-' + nama).classList.add('active');
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-clock').textContent =
+        String(now.getHours()).padStart(2, '0') + ':' +
+        String(now.getMinutes()).padStart(2, '0') + ':' +
+        String(now.getSeconds()).padStart(2, '0');
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
 
-      if (nama === 'list') {
-        muatDaftarPin();
+    function pilihMetode(m) {
+      metodeAktif = m;
+      const tabEmail = document.getElementById('tab-email');
+      const tabTg = document.getElementById('tab-tg');
+      const input = document.getElementById('otp-target');
+      const label = document.getElementById('input-label');
+      const btn = document.getElementById('btn-otp');
+      const btnText = document.getElementById('btn-text');
+      const tip = document.getElementById('tg-tip');
+      document.getElementById('status-otp').className = 'status';
+
+      if (m === 'email') {
+        tabEmail.classList.add('active');
+        tabTg.classList.remove('active');
+        label.textContent = 'Alamat Email Anda';
+        input.type = 'email';
+        input.placeholder = 'contoh@gmail.com';
+        input.value = '';
+        btn.classList.remove('tg-mode');
+        btnText.textContent = 'Kirim Kode OTP ke Email';
+        tip.style.display = 'none';
+      } else {
+        tabTg.classList.add('active');
+        tabEmail.classList.remove('active');
+        label.textContent = 'Chat ID Telegram Anda';
+        input.type = 'text';
+        input.placeholder = 'Contoh: 123456789';
+        input.value = '';
+        btn.classList.add('tg-mode');
+        btnText.textContent = 'Kirim Kode OTP ke Telegram';
+        tip.style.display = 'block';
       }
     }
 
-    function setStatus(id, tipe, pesan) {
-      const box = document.getElementById(id);
-      box.className = 'status ' + tipe;
+    function showError(pesan) {
+      const box = document.getElementById('status-otp');
+      box.className = 'status err';
       box.textContent = pesan;
     }
 
-    async function kirimOTP() {
-      const email = document.getElementById('otp-email').value.trim();
-      const durasi = document.getElementById('otp-durasi').value;
+    function setLoading(isLoading) {
       const btn = document.getElementById('btn-otp');
-
-      if (!email || !email.includes('@')) {
-        setStatus('status-otp', 'err', 'Masukkan alamat email yang valid.');
-        return;
-      }
-
-      btn.disabled = true;
-      setStatus('status-otp', 'loading', 'Mengirim OTP ke email...');
-
-      try {
-        const url = `${GAS_URL}?action=requestotp&email=${encodeURIComponent(email)}&durasi=${durasi}`;
-        const res = await fetch(url);
-        const teks = (await res.text()).trim();
-
-        if (teks.startsWith('OK')) {
-          setStatus('status-otp', 'ok', teks);
-        } else {
-          setStatus('status-otp', 'err', teks || 'Gagal mengirim OTP.');
-        }
-      } catch (e) {
-        setStatus('status-otp', 'err', 'Koneksi gagal. Pastikan URL Apps Script sudah benar.');
-      } finally {
-        btn.disabled = false;
-      }
+      const spinner = document.getElementById('btn-spinner');
+      const text = document.getElementById('btn-text');
+      btn.disabled = isLoading;
+      spinner.style.display = isLoading ? 'inline-block' : 'none';
+      text.textContent = isLoading
+        ? 'Mengirim OTP...'
+        : (metodeAktif === 'email' ? 'Kirim Kode OTP ke Email' : 'Kirim Kode OTP ke Telegram');
     }
 
-    async function simpanPinCustom() {
-      const pin = document.getElementById('custom-pin').value.trim();
-      const durasi = document.getElementById('custom-durasi').value;
-      const btn = document.getElementById('btn-custom');
-
-      if (!/^\d{4,8}$/.test(pin)) {
-        setStatus('status-custom', 'err', 'PIN harus berupa 4 sampai 8 angka.');
-        return;
-      }
-
-      btn.disabled = true;
-      setStatus('status-custom', 'loading', 'Menyimpan PIN ke server...');
-
-      try {
-        const url = `${GAS_URL}?action=addcustompin&pin=${encodeURIComponent(pin)}&durasi=${durasi}`;
-        const res = await fetch(url);
-        const teks = (await res.text()).trim();
-
-        if (teks.startsWith('OK')) {
-          setStatus('status-custom', 'ok', teks);
-          document.getElementById('custom-pin').value = '';
-        } else {
-          setStatus('status-custom', 'err', teks || 'Gagal menyimpan PIN.');
-        }
-      } catch (e) {
-        setStatus('status-custom', 'err', 'Koneksi gagal. Periksa URL Apps Script.');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function muatDaftarPin() {
-      const container = document.getElementById('pin-list-container');
-      container.innerHTML = '<div class="empty-msg">Memuat daftar PIN aktif...</div>';
-
-      try {
-        const res = await fetch(`${GAS_URL}?action=listpin`);
-        const data = await res.json();
-
-        if (!Array.isArray(data) || data.length === 0) {
-          container.innerHTML = '<div class="empty-msg">Belum ada PIN atau OTP aktif.</div>';
+    function mulaiCountdown(menit) {
+      clearInterval(countdownInterval);
+      let sisa = menit * 60;
+      const el = document.getElementById('countdown-timer');
+      const render = () => {
+        el.textContent =
+          String(Math.floor(sisa / 60)).padStart(2, '0') + ':' +
+          String(sisa % 60).padStart(2, '0');
+      };
+      render();
+      countdownInterval = setInterval(() => {
+        sisa--;
+        if (sisa <= 0) {
+          clearInterval(countdownInterval);
+          el.textContent = 'EXPIRED';
           return;
         }
+        render();
+      }, 1000);
+    }
 
-        container.innerHTML = data.map(item => `
-          <div class="pin-item">
-            <div>
-              <div class="pin-code">${item.pin}</div>
-              <div class="pin-meta">${item.tujuan || '-'}</div>
-            </div>
-            <span class="badge ${item.tipe === 'OTP' ? 'otp' : ''}">${item.tipe}</span>
-          </div>
-        `).join('');
-      } catch (e) {
-        container.innerHTML = '<div class="empty-msg" style="color:#991b1b;">Gagal memuat data. Cek URL /exec.</div>';
+    function kirimOTP() {
+      const target = document.getElementById('otp-target').value.trim();
+      const durasi = parseInt(document.getElementById('otp-durasi').value, 10);
+      document.getElementById('status-otp').className = 'status';
+
+      if (metodeAktif === 'email' && (!target || !target.includes('@'))) {
+        showError('Mohon masukkan alamat email yang valid.');
+        return;
       }
+      if (metodeAktif === 'tg' && !/^-?\d+$/.test(target)) {
+        showError('Chat ID Telegram harus berupa angka.');
+        return;
+      }
+
+      setLoading(true);
+
+      const runner = google.script.run
+        .withSuccessHandler(function(teks) {
+          setLoading(false);
+          if (teks && teks.startsWith('OK')) {
+            document.getElementById('view-form').style.display = 'none';
+            document.getElementById('view-success').style.display = 'block';
+            document.getElementById('success-text').textContent =
+              metodeAktif === 'email'
+                ? 'Kode dikirim ke email ' + target + '. Cek inbox atau spam Anda.'
+                : 'Kode dikirim ke Telegram (Chat ID: ' + target + ').';
+            mulaiCountdown(durasi);
+          } else {
+            showError(teks || 'Gagal mengirim OTP. Coba lagi.');
+          }
+        })
+        .withFailureHandler(function(err) {
+          setLoading(false);
+          showError('Terjadi kesalahan: ' + err.message);
+        });
+
+      if (metodeAktif === 'email') {
+        runner.kirimOtpEmail(target, durasi);
+      } else {
+        runner.kirimOtpTelegram(target, durasi);
+      }
+    }
+
+    function kembaliKeForm() {
+      clearInterval(countdownInterval);
+      document.getElementById('view-success').style.display = 'none';
+      document.getElementById('view-form').style.display = 'block';
+      document.getElementById('status-otp').className = 'status';
     }
   </script>
 </body>
